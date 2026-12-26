@@ -1,0 +1,126 @@
+/* Listings, the editor and its output. */
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: var(--shade);
+  overflow: hidden;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 5px 8px 0 16px;
+}
+.listing,
+.output pre,
+.editor textarea {
+  font: 13px/1.65 var(--mono);
+  tab-size: 4;
+}
+.listing {
+  padding: 8px 16px 14px;
+  overflow-x: auto;
+}
+.panel > .listing:first-child {
+  padding-top: 14px;
+}
+.listing code,
+.line code {
+  font: inherit;
+}
+:is(.listing, .line) em {
+  color: var(--blue);
+  font-style: normal;
+}
+:is(.listing, .line) strong {
+  color: var(--green);
+  font-weight: 400;
+}
+:is(.listing, .line) i {
+  color: var(--faint);
+}
+.output {
+  padding: 10px 16px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+.output .mono {
+  color: var(--faint);
+}
+.output pre {
+  max-height: 340px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.output pre.bad {
+  color: var(--red);
+}
+.output pre:empty {
+  display: none;
+}
+.status {
+  font-size: 13px;
+  color: var(--faint);
+}
+.editor textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 16px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  resize: vertical;
+  overflow: auto;
+}
+.editor:has(textarea:focus-visible) {
+  outline: 2px solid var(--tone);
+  outline-offset: 1px;
+}
+.editor textarea:focus {
+  outline: 0;
+}
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.panel-actions small {
+  color: var(--faint);
+  font-size: 12px;
+}
+.editor .panel-actions {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+
+/* Code with numbered lines, in traces and in "find the bug" questions. */
+.lines {
+  padding: 8px 0;
+  overflow-x: auto;
+}
+.line {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  min-width: 100%;
+  padding: 1px 16px;
+  border-left: 3px solid transparent;
+  font: 13px/1.65 var(--mono);
+  white-space: pre;
+}
+.line b {
+  width: 2ch;
+  color: var(--faint);
+  font-weight: 400;
+  text-align: right;
+}
+
+@media (pointer: coarse) {
+  .editor textarea {
+    font-size: 16px; /* Smaller text makes iPhones zoom in. */
+  }
+}

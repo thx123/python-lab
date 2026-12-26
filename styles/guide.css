@@ -1,0 +1,124 @@
+/* The "New here?" button and the guide it opens. */
+.help {
+  flex: none;
+  margin: 0 auto 0 8px;
+  padding: 6px 12px;
+  min-height: 34px;
+  border: 1px solid #e0b52a;
+  background: #ffd43b;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1b1b14;
+  white-space: pre;
+}
+.help:hover {
+  background: #ffe169;
+}
+.help.seen {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--faint);
+}
+.help.seen:hover {
+  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  color: var(--ink);
+}
+.help.fade {
+  transition:
+    background-color 1.5s,
+    border-color 1.5s,
+    color 1.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help.fade {
+    transition: none;
+  }
+}
+.guide-head button:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.guide {
+  position: absolute;
+  inset: 74px auto auto 12px;
+  width: min(400px, calc(100vw - 24px));
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 12px 36px rgb(0 0 0/0.28);
+  font-size: 14px;
+}
+.guide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.guide h2 {
+  font-size: 17px;
+  margin: 0;
+}
+.guide-head button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.guide p {
+  margin: 6px 0 12px;
+  color: var(--faint);
+}
+.guide .saved {
+  margin: 14px 0 0;
+  font-size: 13px;
+}
+.guide ol {
+  display: grid;
+  gap: 11px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide;
+}
+.guide li {
+  counter-increment: guide;
+  color: var(--faint);
+  line-height: 1.45;
+}
+.guide strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.guide strong:before {
+  content: counter(guide) ". ";
+  color: var(--blue);
+}
+
+@media (max-width: 1009px) {
+  .help span {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .guide {
+    top: 58px;
+  }
+}
+
+@media (max-width: 450px) {
+  .help {
+    width: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 0;
+  }
+  .help:before {
+    content: "?";
+    font-size: 15px;
+  }
+}

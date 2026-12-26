@@ -1,0 +1,162 @@
+/* Learn: the list of topics beside the lesson. */
+.learn {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.topics {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 12px 8px;
+  background: radial-gradient(circle, var(--grid) 0.8px, transparent 0.94px) center/18px 18px;
+}
+.topics summary {
+  display: none;
+}
+.topics nav > ul {
+  display: grid;
+  gap: 16px;
+}
+.topics .mono {
+  display: block;
+  padding: 0 8px 4px;
+}
+.topics a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 30px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.topics a:hover {
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  text-decoration: none;
+}
+.topics a[aria-current] {
+  background: var(--tone);
+  color: var(--paper);
+  font-weight: 620;
+}
+.node {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  --dot: var(--tone);
+  border: 2px solid var(--dot);
+  border-radius: 50%;
+}
+.node.started {
+  background: linear-gradient(90deg, var(--dot) 50%, transparent 50%);
+}
+.node.done {
+  background: var(--dot);
+}
+[aria-current] .node {
+  --dot: var(--paper);
+}
+.lesson {
+  max-width: 800px;
+}
+.lesson h2 {
+  margin-top: 8px;
+}
+.part {
+  margin-top: 26px;
+}
+.part h3 {
+  margin-bottom: 6px;
+}
+.part > p {
+  max-width: 78ch;
+}
+.example,
+.trace {
+  margin-top: 11px;
+}
+.divider {
+  margin-top: 38px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 20px;
+  color: var(--orange);
+}
+.trace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.trace .now {
+  border-left-color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+}
+.trace-note {
+  min-height: 48px;
+  margin: 6px 0;
+}
+.trace table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.trace :is(th, td) {
+  padding: 5px 10px 5px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.trace th {
+  width: 35%;
+  color: var(--tone);
+}
+.next {
+  margin-top: 38px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.next .rows {
+  margin: 8px 0 16px;
+}
+
+@media (max-width: 860px) {
+  .learn {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .topics {
+    position: static;
+    max-height: none;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .topics summary {
+    display: block;
+    padding: 10px 14px;
+    font-weight: 570;
+  }
+  .topics nav > ul {
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    padding: 4px 6px 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .trace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+@media (pointer: coarse) {
+  .topics a {
+    min-height: 40px;
+  }
+}

@@ -1,0 +1,36 @@
+/* Colors and fonts. A part of the page takes the color of its topic from data-tone. */
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#fbfaf7, #141820);
+  --ink: light-dark(#192438, #e7ecf4);
+  --card: light-dark(#fff, #1c222e);
+  --blue: light-dark(#334fc6, #9eafff);
+  --green: light-dark(#007364, #66d9bd);
+  --orange: light-dark(#af481a, #ffad79);
+  --red: light-dark(#b3261e, #ff9a92);
+  --faint: color-mix(in srgb, var(--ink) 68%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 15%, transparent);
+  --rail: color-mix(in srgb, var(--ink) 45%, var(--paper));
+  --grid: color-mix(in srgb, var(--ink) 10%, transparent);
+  --shade: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  --hover: color-mix(in srgb, var(--ink) 7%, transparent);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --corner: 14px;
+  --tone: var(--blue);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+}
+[data-tone="blue"] {
+  --tone: var(--blue);
+}
+[data-tone="green"] {
+  --tone: var(--green);
+}
+[data-tone="orange"] {
+  --tone: var(--orange);
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python lab</title>
+<meta name="description" content="Learn and review Python with short examples, review cards, exercises and tests. Python runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23306998'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='17' fill='%23ffd43b'%3EPy%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles/theme.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/header.css">
+<link rel="stylesheet" href="styles/guide.css">
+<link rel="stylesheet" href="styles/code.css">
+<link rel="stylesheet" href="styles/learn.css">
+<link rel="stylesheet" href="styles/exercises.css">
+<link rel="stylesheet" href="styles/review.css">
+<script>
+  // Before the page is drawn, so that the wrong theme never flashes. src/theme.js does the rest.
+  let theme = "system";
+  try { theme = localStorage.getItem("python-lab:theme") || theme; } catch {}
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+</script>
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#view" onclick="event.preventDefault(); document.querySelector('#view h2')?.focus()">Skip to content</a>
+<div id="page">
+<header>
+<div class="titlebar">
+  <div class="brand"><span class="logo" aria-hidden="true">Py</span><h1>Python lab</h1></div>
+  <button class="help" popovertarget="guide" aria-label="New here? How to use this page">New here?<span> How to use this page</span></button>
+  <script>try{if(localStorage.getItem("python-lab:guide")==="seen")document.querySelector(".help").classList.add("seen")}catch{}</script>
+  <div class="tally"></div>
+</div>
+<div class="guide" id="guide" popover role="dialog" aria-labelledby="guide-title">
+  <div class="guide-head"><h2 id="guide-title">How to use this page</h2><button popovertarget="guide" popovertargetaction="hide" aria-label="Close">✕</button></div>
+  <p>Start with <a class="link" href="#learn/comprehensions">list comprehensions</a>. Predict the next value, then choose <b>Next step</b> to check it. Traces work without downloading Python.</p>
+  <ol>
+    <li><strong>Learn</strong> Read a short example, run it, and change it.</li>
+    <li><strong>Review</strong> Recall the idea from a card. Cards come back after 1, 3, 7 and 21 days.</li>
+    <li><strong>Practice</strong> Predict output, find bugs and write code that is checked for you.</li>
+    <li><strong>Test</strong> Mix the topics and see which ones need work.</li>
+    <li><strong>Playground</strong> Run any Python you like.</li>
+  </ol>
+  <p class="saved">Your progress is saved only in this browser. <button class="link" id="forget">Delete it</button></p>
+</div>
+<div class="viewbar">
+  <nav class="tabs" aria-label="Views">
+    <a href="#learn" data-view="learn">Learn</a>
+    <a href="#review" data-view="review">Review <b id="due"></b></a>
+    <a href="#practice" data-view="practice">Practice</a>
+    <a href="#test" data-view="test">Test</a>
+    <a href="#playground" data-view="playground">Playground</a>
+  </nav>
+  <div class="tools"><label class="lookup"><svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5" stroke-linecap="round"/></svg><input aria-label="Search topics, cards and exercises" id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false"><kbd>/</kbd></label><label class="appearance"><span id="themeIcon" aria-hidden="true"></span><select id="appearance" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7 10 13 16 7"/></svg></label></div>
+</div>
+</header>
+<main id="view"><p id="from-disk" hidden>Browsers can’t run this page straight from a folder. Run <code>npm start</code> here, or serve the folder with <code>python3 -m http.server</code>.</p></main>
+<script>if (location.protocol === "file:") document.getElementById("from-disk").hidden = false;</script>
+<section id="results" aria-label="Search results" hidden></section>
+<div class="sr" aria-live="polite" id="live"></div>
+<footer>
+  <span>An independent study aid. The details are in the <a href="https://docs.python.org/3/" target="_blank" rel="noopener">Python documentation ↗</a></span>
+  <span>Python runs in your browser with <a href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide ↗</a></span>
+</footer>
+</div>
+</body>
+</html>
