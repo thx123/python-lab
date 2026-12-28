@@ -1,0 +1,186 @@
+// The page around the lessons: links, search, themes, screen sizes and accessibility.
+import { AxeBuilder } from "@axe-core/playwright";
+import { test, expect, button, findTopic, heading } from "./fixture.js";
+import { topics } from "../../src/catalog.js";
+
+const searchBox = page => page.getByRole("searchbox", { name: "Search topics" });
+const views = [
+  "#learn/comprehensions",
+  "#learn/uv",
+  "#review",
+  "#practice",
+  "#practice/read-slices",
+  "#practice/second-pass",
+  "#practice/write-config",
+  "#test",
+  "#playground",
+];
+
+for (const [link, title] of [
+  ["", topics[0].title],
+  ["#learn/deque", findTopic("deque").title],
+  ["#learn/nonsense", topics[0].title],
+  ["#review/slice-stop", "Review"],
+  ["#practice", "Practice"],
+  ["#practice/read-slices/2", "Read the slice"],
+  ["#practice/read-slices/99", "Read the slice"],
+  ["#test", "Test yourself"],
+  ["#playground", "Playground"],
+  ["#<img src=x>", topics[0].title],
+]) {
+  test(`the link ${link || "without a view"} opens "${title}"`, async ({ page }) => {
+    await page.goto(`./${link}`);
+    await expect(heading(page)).toHaveText(title.replaceAll("`", ""));
+  });
+}
+
+test("a link can point to a part of a topic", async ({ page }) => {
+  await page.goto("./#learn/lists/what-is-slow");
+  await expect(page.getByRole("heading", { name: "What is slow?" })).toBeInViewport();
+});
+
+test("every topic opens, and Back returns", async ({ page }) => {
+  await page.goto("./");
+  const list = page.getByRole("navigation", { name: "Topics" }).getByRole("link");
+  await expect(list).toHaveCount(topics.length);
+  for (const [index, topic] of topics.entries()) {
+    await list.nth(index).click();
+    await expect(heading(page)).toHaveText(topic.title.replaceAll("`", ""));
+    await expect(list.nth(index)).toHaveAttribute("aria-current", "page");
+  }
+  await page.goBack();
+  await expect(heading(page)).toHaveText(topics.at(-2).title);
+  await expect(page).toHaveTitle(`${topics.at(-2).label} | Python lab`);
+});
+
+test("/ searches everything, and Escape clears", async ({ page }) => {
+  await page.goto("./#learn/values");
+  await page.keyboard.press("/");
+  await expect(searchBox(page)).toBeFocused();
+  await searchBox(page).fill("most_common");
+  const results = page.locator("#results .row");
+  await expect(results.first()).toBeVisible();
+  await searchBox(page).fill("zzzz");
+  await expect(page.getByRole("heading", { name: "0 results" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(searchBox(page)).toHaveValue("");
+  await expect(heading(page)).toBeVisible();
+
+  for (const [query, kind, address] of [
+    ["ragged", "Lesson", /#learn\/comprehensions\/flatten-a-ragged-matrix$/],
+    ["bare", "Card", /#review\/keyword-only$/],
+    ["read the slice", "Exercise", /#practice\/read-slices$/],
+  ]) {
+    await searchBox(page).fill(query);
+    await results.filter({ hasText: kind }).first().click();
+    await expect(page).toHaveURL(address);
+    await expect(page.locator("#results")).toBeHidden();
+  }
+});
+
+test("/ can be typed in the editor and in answers", async ({ page }) => {
+  await page.goto("./#playground");
+  const code = page.getByRole("textbox", { name: "Python code" });
+  await code.fill("");
+  await code.press("/");
+  await expect(code).toHaveValue("/");
+  await expect(code).toBeFocused();
+});
+
+test("the page follows the system and remembers an explicit theme", async ({ page }) => {
+  const theme = page.getByRole("combobox", { name: "Color theme" });
+  await page.goto("./");
+  await expect(theme).toHaveValue("system");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(251, 250, 247)");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(20, 24, 32)");
+  await theme.selectOption("light");
+  await page.reload();
+  await expect(theme).toHaveValue("light");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(251, 250, 247)");
+});
+
+for (const theme of ["dark", "light"]) {
+  test(`every view is accessible in the ${theme} theme`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(name => localStorage.setItem("python-lab:theme", name), theme);
+    for (const link of views) {
+      await page.goto(`./${link}`);
+      await expect(heading(page)).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      const found = violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`);
+      expect(found, link).toEqual([]);
+    }
+  });
+}
+
+for (const width of [1280, 861, 700, 390, 320]) {
+  test(`nothing scrolls sideways at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const link of views) {
+      await page.goto(`./${link}`);
+      await expect(heading(page)).toBeVisible();
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, link).toBe(0);
+    }
+  });
+}
+
+test("on a phone, the list of topics is folded", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#learn/lists");
+  const dicts = page
+    .getByRole("navigation", { name: "Topics" })
+    .getByRole("link", { name: "Dicts" });
+  await expect(dicts).toBeHidden();
+  await page.locator(".topics summary").click();
+  await dicts.click();
+  await expect(heading(page)).toHaveText(findTopic("dicts").title);
+});
+
+test("the page works when storage is blocked", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("Blocked");
+      },
+    });
+  });
+  await page.goto("./#practice/read-slices");
+  await button(page, "Show answer").click();
+  await page.getByRole("link", { name: "All exercises" }).click();
+  await expect(page.locator(".row", { hasText: "Read the slice" })).toContainText("Missed");
+});
+
+test("damaged progress is replaced instead of breaking the page", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("python-lab:progress", '{"version":1,"cards":[],"answers":null}');
+    localStorage.setItem("python-lab:test", '{"questions":[{"id":"gone","version":0}]}');
+  });
+  for (const link of ["#review", "#practice", "#test"]) {
+    await page.goto(`./${link}`);
+    await expect(heading(page)).toBeVisible();
+  }
+});
+
+test("progress can be deleted from the guide", async ({ page }) => {
+  await page.goto("./#practice/read-slices");
+  await button(page, "Show answer").click();
+  await expect(page.locator("#due")).toHaveText("1");
+  await button(page, "New here? How to use this page").click();
+  page.once("dialog", dialog => dialog.accept());
+  await button(page, "Delete it").click();
+  await expect(page.locator("#due")).toBeEmpty();
+});
+
+test("the skip link leads to the heading", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "Safari doesn't Tab to links by default.");
+  await page.goto("./");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(heading(page)).toBeFocused();
+});
