@@ -10,6 +10,20 @@
 
 Your progress stays in your browser. Python itself is [Pyodide](https://pyodide.org/), which downloads the first time you run code. Everything else works without it.
 
-The code is plain HTML, CSS and JavaScript modules, with no build step. Start with [`src/main.js`](src/main.js), or read one topic in [`content/topics/`](content/topics/). To run a copy, serve this folder, for example with `python3 -m http.server`.
+The code is plain HTML, CSS and JavaScript modules, with no build step. Start with [`src/main.js`](src/main.js), or read one topic in [`content/topics/`](content/topics/).
+
+## Work on it
+
+```bash
+npm ci
+npx playwright install     # once: Chrome, Firefox and Safari's engine
+npm start                  # http://localhost:8090/python-lab/
+npm test                   # all content in real Python, then all three browsers
+npm run format
+```
+
+The [`tests/`](tests/README.md) folder explains each check, and [`scripts/`](scripts/README.md) holds the local server. Open a pull request for each change. Merging it to `main` updates the live site.
+
+## About
 
 This is an independent study aid. It is not affiliated with the Python Software Foundation.
