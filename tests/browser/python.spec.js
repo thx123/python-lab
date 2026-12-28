@@ -54,8 +54,9 @@ test("endless recursion is reported, and Python works afterwards", async ({
   allowedErrors,
 }) => {
   await runCode(page, "def f(): f()\nf()");
-  if (browserName === "webkit") {
-    // Safari's own stack runs out first, which breaks Python and restarts it.
+  if (browserName === "webkit" && process.platform === "darwin") {
+    // On a Mac, Safari's own stack runs out first, which breaks Python and restarts it. The Linux
+    // build of its engine, used in CI, has more room, so Python reports the error itself.
     allowedErrors.push(/Pyodide|fatal error|call stack|most recent call|File "<exec>"/);
     await expect(status(page)).toContainText("Python ran out of room", pythonTimeout);
   } else {
