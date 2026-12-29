@@ -1,4 +1,4 @@
-# Python lab
+# Python Lab
 
 **[Open the lab](https://thx123.github.io/python-lab/)**. It runs in your browser, with nothing to install.
 

@@ -39,6 +39,22 @@ test("a link can point to a part of a topic", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "What is slow?" })).toBeInViewport();
 });
 
+test("only the copy in Learning App links back to it", async ({ page, baseURL }) => {
+  const home = page.getByRole("link", { name: "Learning App" });
+  await page.goto("./");
+  await expect(heading(page)).toBeVisible();
+  await expect(home).toHaveCount(0);
+  // The app serves the same files at /python/.
+  await page.route("**/python/**", async route => {
+    const url = route.request().url().replace("/python/", "/python-lab/");
+    await route.fulfill({ response: await route.fetch({ url }) });
+  });
+  await page.goto(new URL("/python/", baseURL).href);
+  await expect(heading(page)).toBeVisible();
+  await expect(home).toHaveAttribute("href", "../");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 test("every topic opens, and Back returns", async ({ page }) => {
   await page.goto("./");
   const list = page.getByRole("navigation", { name: "Topics" }).getByRole("link");
@@ -50,7 +66,7 @@ test("every topic opens, and Back returns", async ({ page }) => {
   }
   await page.goBack();
   await expect(heading(page)).toHaveText(topics.at(-2).title);
-  await expect(page).toHaveTitle(`${topics.at(-2).label} | Python lab`);
+  await expect(page).toHaveTitle(`${topics.at(-2).label} | Python Lab`);
 });
 
 test("/ searches everything, and Escape clears", async ({ page }) => {
