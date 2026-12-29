@@ -34,7 +34,7 @@ function show() {
   stopPython();
   const link = readLink();
   const name = link.topic?.label ?? link.exercise?.title ?? titles[link.view];
-  document.title = `${name} | Python lab`;
+  document.title = `${name} | Python Lab`;
   $$(".tabs a").forEach(tab => {
     if (tab.dataset.view === link.view) tab.setAttribute("aria-current", "page");
     else tab.removeAttribute("aria-current");
