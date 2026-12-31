@@ -21,21 +21,26 @@ print(even_squares)`,
     },
     {
       title: "Flatten a ragged matrix",
-      text: "Write the two `for` parts in the same order as nested loops, outer first. Rows can have any length, and an empty row adds nothing.\n\nThe inner loop can go through anything. If each item is a line of text, `line.split()` gives its words.",
+      text: "The `for` parts stay in the same order from left to right as nested loops read from top to bottom; only the result moves to the front. Think of `for row in matrix:` / `for item in row:` / `flat.append(item)` as `[item  for row in matrix  for item in row]`. Rows can have any length, and an empty row adds nothing.\n\nEvery variable must be defined to the left of where you use it, so `for row in matrix` has to come before `for item in row`. Put any `if` right after the `for` it filters, such as `[item for row in matrix if row for item in row if item > 2]`.\n\nThe inner loop can go through anything. If each item is a line of text, `line.split()` gives its words. By contrast, nested brackets like `[[item * 2 for item in row] for row in matrix]` keep the 2D shape instead of flattening.",
       code: `matrix = [[1, 2], [3, 4, 5], [], [6]]
 flat = [item for row in matrix for item in row]
-print(flat)`,
-      output: "[1, 2, 3, 4, 5, 6]",
+doubled = [[item * 2 for item in row] for row in matrix]
+print(flat)
+print(doubled)`,
+      output: "[1, 2, 3, 4, 5, 6]\n[[2, 4], [6, 8, 10], [], [12]]",
     },
     {
       title: "The same result with chain",
-      text: "`chain.from_iterable` also flattens one level. It is lazy, so it can feed a loop without building a list. Avoid `sum(matrix, [])`: it copies the result again for every row.",
+      text: "`chain.from_iterable` also flattens one level, including the result of a nested comprehension. It is lazy, so it can feed a loop without building a list. Avoid `sum(matrix, [])`: it copies the result again for every row.",
       code: `from itertools import chain
 
 matrix = [[1, 2], [3, 4, 5], [], [6]]
+doubled = [[item * 2 for item in row] for row in matrix]
 print(list(chain.from_iterable(matrix)))
-print(sum(chain.from_iterable(matrix)))`,
-      output: "[1, 2, 3, 4, 5, 6]\n21",
+print(list(chain.from_iterable(doubled)))
+print(sum(chain.from_iterable(matrix)))  # Lazily sums the numbers.
+# Avoid sum(matrix, []): it copies the list on every row.`,
+      output: "[1, 2, 3, 4, 5, 6]\n[2, 4, 6, 8, 10, 12]\n21",
     },
     {
       title: "Dicts, sets and generators",
