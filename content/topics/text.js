@@ -9,14 +9,17 @@ export default {
   ideas: [
     {
       title: "Split, join and format",
-      text: "`split()` without arguments splits on any whitespace. `join` belongs to the separator. After the colon, an f string takes a format: `.2f` gives two decimals, and `03d` fills a number up to three digits.",
+      text: "`split()` without arguments splits on any whitespace. `join` belongs to the separator. After the colon, an f string takes a format: `.2f` gives two decimals, and `03d` fills a number up to three characters with zeros. `!r` shows a value as `repr` does, so text keeps its quotes.",
       code: `line = "  ann,  bob "
 names = [name.strip() for name in line.split(",")]
 print(names)
 print(" and ".join(names))
 print(f"{3.14159:.2f}")
-print(f"{7:03d}")`,
-      output: "['ann', 'bob']\nann and bob\n3.14\n007",
+print(f"{7:03d}")
+
+code = "7"
+print(f"{code} and {code!r}")`,
+      output: "['ann', 'bob']\nann and bob\n3.14\n007\n7 and '7'",
     },
     {
       title: "Find a pattern",
@@ -95,13 +98,15 @@ print(re.findall(r"<b>(.*?)</b>", html))`,
     },
     {
       title: "search can return None",
-      text: "Check the result before you call `group`.",
+      text: "Check the result before you call `group`. `:=` gives the result a name inside the `if`, so one line stores it and tests it.",
       code: String.raw`import re
 
+if match := re.search(r"\d+", "room 12"):
+    print(match.group())
+
 match = re.search(r"\d+", "no digits")
-print(match.group() if match else "nothing")
 match.group()`,
-      output: "nothing",
+      output: "12",
       error: "AttributeError: 'NoneType' object has no attribute 'group'",
     },
   ],

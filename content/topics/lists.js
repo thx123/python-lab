@@ -42,6 +42,14 @@ print(stack.pop())
 print(stack)`,
       output: "second\n['first']",
     },
+    {
+      title: "Count with a step",
+      text: "`range(start, stop, step)` leaves out `stop`, like a slice. A negative step counts down. If the step leads away from `stop`, the range is empty and there is no error. That is why the last one gives nothing: without a step, `range` counts up.",
+      code: `print(list(range(0, 10, 3)))
+print(list(range(5, 0, -1)))
+print(list(range(5, 0)))`,
+      output: "[0, 3, 6, 9]\n[5, 4, 3, 2, 1]\n[]",
+    },
   ],
   trace: {
     title: "Flatten with extend",

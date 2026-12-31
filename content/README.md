@@ -7,7 +7,7 @@ Everything the page teaches. It is all copied to the public site, so keep person
 | Field | What it is |
 |---|---|
 | `id`, `label`, `group`, `title`, `intro`, `docs` | The topic itself. `docs` links to the official page |
-| `ideas` | Examples: `title`, `text`, `code`, and the exact `output`. If the code should fail, `error` is the last line of the traceback. `language: "shell"` marks commands, which don't run. `language: "desktop"` marks Python that a browser can't run, such as threads. The tests run it with `python3`, unless it `needs` a package. `language: "pytest"` marks a file of tests, which the page runs with pytest |
+| `ideas` | Examples: `title`, `text`, `code`, and the exact `output`. If the code should fail, `error` is the last line of the traceback. `language: "shell"` marks commands, which don't run. `language: "desktop"` marks Python that can't run on the page, such as threads, or a file that writes a module and imports it (the page keeps modules between runs). The tests run it with `python3`, unless it `needs` a package. `language: "pytest"` marks a file of tests, which the page runs with pytest |
 | `trace` | Code to step through. Each step names a `line`, what the names hold after it (`state`), and a `note` |
 | `pitfalls` | Common traps, with the same fields as `ideas` |
 | `cards` | Review cards: `id`, `front`, `back` |

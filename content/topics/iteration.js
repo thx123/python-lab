@@ -42,7 +42,7 @@ print(all([]))`,
     },
     {
       title: "Write a generator",
-      text: "A function with `yield` returns an iterator. It pauses at each `yield` until the next item is needed, so it can even describe an endless series.",
+      text: "A function with `yield` returns an iterator. It pauses at each `yield` until the next item is needed, so it can even describe an endless series.\n\n`yield from items` yields each item of `items`, one after another, like a small loop.",
       code: `def countdown(n):
     while n > 0:
         yield n
@@ -51,8 +51,14 @@ print(all([]))`,
 numbers = countdown(3)
 print(next(numbers))
 print(list(numbers))
-print(next(numbers, "done"))`,
-      output: "3\n[2, 1]\ndone",
+print(next(numbers, "done"))
+
+def both():
+    yield from [1, 2]
+    yield from "ab"
+
+print(list(both()))`,
+      output: "3\n[2, 1]\ndone\n[1, 2, 'a', 'b']",
     },
   ],
   trace: {

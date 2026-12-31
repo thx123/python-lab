@@ -12,20 +12,20 @@ export default {
   ideas: [
     {
       title: "Threads for blocking waits",
-      text: "A pool keeps a few threads and hands them work. `map` returns the results in order. This suits libraries without an async version, such as `requests`.",
+      text: "A pool keeps a few threads and hands them work. `pool.map` returns the results in order. This suits libraries without an async version, such as `requests`.",
       language: "desktop",
       code: `import time
 from concurrent.futures import ThreadPoolExecutor
 
 def fetch(name):
-    time.sleep(0.2)  # Stands for a slow request.
+    time.sleep(0.5)  # Stands for a slow request.
     return name.upper()
 
 start = time.perf_counter()
 with ThreadPoolExecutor(max_workers=3) as pool:
     print(list(pool.map(fetch, ["a", "b", "c"])))
 seconds = time.perf_counter() - start
-print("one wait, not three:", seconds < 0.5)`,
+print("one wait, not three:", seconds < 1.2)`,
       output: "['A', 'B', 'C']\none wait, not three: True",
     },
     {
@@ -123,7 +123,7 @@ answer = future.result()`,
   pitfalls: [
     {
       title: "Errors hide in the future",
-      text: "An error in a worker isn’t printed. It is raised only when you call `result`, or read the results of `map`. Always do one of them.",
+      text: "An error in a worker isn’t printed. It is raised only when you call `result`, or read the results of `pool.map`. Always do one of them.",
       language: "desktop",
       code: `from concurrent.futures import ThreadPoolExecutor
 

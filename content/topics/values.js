@@ -45,13 +45,29 @@ print(result is None)`,
     },
     {
       title: "Empty means false",
-      text: 'In an `if`, these count as false: `None`, `False`, zero, and empty containers and strings. Everything else is true by default, including the string `"0"`.\n\n`x or y` gives `x` if it counts as true, and `y` otherwise.',
+      text: 'In an `if`, these count as false: `None`, `False`, zero, and empty containers and strings. Everything else is true by default, including the string `"0"`.\n\n`x or y` gives `x` if it counts as true, and `y` otherwise. `x and y` gives `x` if it counts as false, and `y` otherwise. Both stop as soon as the answer is clear, so with an empty list, `items[0]` is never read here.',
       code: `for value in [0, "", [], None, "0", [0]]:
     print(repr(value), bool(value))
 
 print("ann" or "guest")
-print("" or "guest")`,
-      output: "0 False\n'' False\n[] False\nNone False\n'0' True\n[0] True\nann\nguest",
+print("" or "guest")
+
+items = []
+print(items and items[0])
+items = [7]
+print(items and items[0])`,
+      output: "0 False\n'' False\n[] False\nNone False\n'0' True\n[0] True\nann\nguest\n[]\n7",
+    },
+    {
+      title: "Divide and keep the remainder",
+      text: "For whole numbers, `//` divides and rounds down, `%` gives what is left over, and `divmod` gives both. Down means toward the smaller number, so `-17 // 5` is `-4`, not `-3`. With a positive number on the right, `%` is never negative.",
+      code: `print(17 // 5)
+print(17 % 5)
+print(divmod(17, 5))
+
+print(-17 // 5)
+print(-17 % 5)`,
+      output: "3\n2\n(3, 2)\n-4\n3",
     },
   ],
   trace: {
@@ -121,6 +137,11 @@ print(deep)`,
       id: "shared-rows",
       front: "What is wrong with `[[0] * 2] * 3` as a grid?",
       back: "All three rows are the same list, so changing one changes them all. Use `[[0] * 2 for _ in range(3)]`.",
+    },
+    {
+      id: "floor-division",
+      front: "What are `-17 // 5` and `-17 % 5`?",
+      back: "`-4` and `3`. `//` rounds down, and the two always fit together: `-4 * 5 + 3` is `-17`.",
     },
   ],
   exercises: [

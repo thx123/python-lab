@@ -1,15 +1,47 @@
 export default {
   id: "uv",
-  label: "Projects with uv",
+  label: "Modules and projects",
   group: "programs",
-  title: "How do you start a Python project?",
+  title: "How do you organize a Python project?",
   intro:
-    "`uv` installs Python, creates the project, adds packages and runs your code. It replaces separate tools such as `pyenv`, `venv` and `pip`.\n\nThese commands run in your terminal, so there is nothing to run on this page.",
+    "Each Python file is a module, and `import` lets one file use another. `uv` does the rest: it installs Python, creates the project, adds packages and runs your code.\n\nTo run an example marked “Python on your computer”, save it as `main.py` in an empty folder, and run `python3 main.py` in a terminal there.",
   docs: { label: "uv: working on projects", url: "https://docs.astral.sh/uv/guides/projects/" },
   ideas: [
     {
+      title: "Split the code into files",
+      text: "`import bank` runs the file `bank.py` and gives you the module, and `bank.fee` is the `fee` in it. `from bank import fee` gives you only that name. Only the first import runs the file. Later ones reuse the result, so `loading bank` appears once.\n\nDon’t name a file after a module that you need: your own `random.py` would hide Python’s.",
+      language: "desktop",
+      code: `# Write the second file, bank.py.
+with open("bank.py", "w") as file:
+    file.write("""
+print("loading bank")
+fee = 2
+""")
+
+import bank
+print(bank.fee)
+
+from bank import fee
+print(fee)`,
+      output: "loading bank\n2\n2",
+    },
+    {
+      title: "Run a file, or import it",
+      text: '`__name__` is `"__main__"` in the file that you run, and the module’s own name in a file that is imported. The `if` lets a file do its work when you run it, and stay quiet when another file or a test imports it.',
+      code: `import json
+
+def main():
+    print("doing the work")
+
+if __name__ == "__main__":
+    print(__name__)
+    print(json.__name__)
+    main()`,
+      output: "__main__\njson\ndoing the work",
+    },
+    {
       title: "Create a project",
-      text: "`uv init` writes `pyproject.toml`, which describes the project, and `.python-version`, which pins the Python version. If you don’t have that version, uv downloads it when it is needed.",
+      text: "`uv` replaces separate tools such as `pyenv`, `venv` and `pip`. `uv init` writes `pyproject.toml`, which describes the project, and `.python-version`, which pins the Python version. If you don’t have that version, uv downloads it when it is needed.",
       language: "shell",
       code: `# Install uv (macOS and Linux)
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -62,6 +94,22 @@ uv run python -V`,
   },
   pitfalls: [
     {
+      title: "from makes a name of its own",
+      text: "`from rates import rate` gives your file a name of its own for the value. When the module’s `rate` changes later, your name still has the old value. Use `rates.rate` to see changes.",
+      language: "desktop",
+      code: `# Write the second file, rates.py.
+with open("rates.py", "w") as file:
+    file.write("rate = 1")
+
+import rates
+from rates import rate
+
+rates.rate = 2
+print(rates.rate)
+print(rate)`,
+      output: "2\n1",
+    },
+    {
       title: "Installing without recording",
       text: "`uv pip install` changes only the environment. The project files don’t mention the package, so the next `uv sync` removes it and nobody else gets it. Use `uv add`.",
       language: "shell",
@@ -70,6 +118,16 @@ uv add requests           # recorded and locked`,
     },
   ],
   cards: [
+    {
+      id: "main-check",
+      front: 'What is `if __name__ == "__main__":` for?',
+      back: "Its block runs only when you run the file itself, not when another file or a test imports it.",
+    },
+    {
+      id: "from-import-binds",
+      front: "How do `import bank` and `from bank import fee` differ?",
+      back: "The first gives you the module, and `bank.fee` looks the name up each time. The second creates a name of your own, which doesn’t notice if `bank.fee` is replaced later.",
+    },
     {
       id: "uv-add",
       front: "What does `uv add requests` change?",
@@ -87,6 +145,35 @@ uv add requests           # recorded and locked`,
     },
   ],
   exercises: [
+    {
+      id: "read-import",
+      kind: "predict",
+      title: "Whose name is it?",
+      card: "from-import-binds",
+      versions: [
+        {
+          hints: ["Which names belong to this file, and which to the module?"],
+          code: `import string
+from string import digits
+
+digits = "none"
+print(string.digits)`,
+          choices: ["0123456789", "none", "NameError", "AttributeError"],
+          why: "The assignment moves your own name `digits`. The module keeps its value.",
+        },
+        {
+          hints: ["What is `__name__` in a module that was imported?"],
+          code: `import json
+
+if json.__name__ == "__main__":
+    print("json", end=" ")
+if __name__ == "__main__":
+    print("this file")`,
+          choices: ["this file", "json", "json this file", "NameError"],
+          why: 'Only the file that you run is called `"__main__"`. The other one is called `"json"`.',
+        },
+      ],
+    },
     {
       id: "uv-pick-command",
       kind: "predict",

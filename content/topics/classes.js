@@ -128,7 +128,7 @@ print(blue.members)`,
     },
     {
       title: "Defining equality removes the hash",
-      text: "Without `__eq__`, objects are equal only to themselves. Once you define it, objects can’t go in a set until you also define `__hash__`. A frozen dataclass gives you both.",
+      text: "Without `__eq__`, objects are equal only to themselves. Once you define it, objects can’t go in a set until you also define `__hash__`. `return hash(self.name)` is enough here, because equal objects need equal hashes. But don’t change the name while the object is in a set. A frozen dataclass gives you both.",
       code: `class Tag:
     def __init__(self, name):
         self.name = name

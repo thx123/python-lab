@@ -125,6 +125,31 @@ test("only a line that can be fixed is a right answer", () => {
   assert.equal(fixFor(question, 3), undefined);
 });
 
+test("match and case are keywords only at the start of a block", () => {
+  assert.equal(
+    highlight("match x:\n    case [1, _]:\n        match = 2"),
+    "<em>match</em> x:\n    <em>case</em> [1, _]:\n        match = 2",
+  );
+  for (const line of [
+    "case _:  # Anything else.",
+    'case "#":',
+    "case '#' | \"a:b\":  # A mark.",
+    'case r"#":',
+  ]) {
+    assert.ok(highlight(line).startsWith("<em>case</em> "), line);
+  }
+  for (const line of ["match = 1  # note:", 'match = "a"  # "b":', "match.group()", "case: int"]) {
+    assert.ok(!highlight(line).includes("<em>"), line);
+  }
+  assert.equal(highlight("if match := f():"), "<em>if</em> match := f():");
+  // The colon of a later line doesn't count.
+  assert.ok(highlight('match = ("""\n""", lambda x:\n    x)').startsWith("match = "));
+  // A pattern that can read a string in two ways would take minutes here.
+  const start = performance.now();
+  highlight("case " + 'r""'.repeat(40) + '""""""'.repeat(40));
+  assert.ok(performance.now() - start < 1000);
+});
+
 test("code is escaped when it is highlighted", () => {
   assert.equal(inline("a `<b>` & c"), "a <code>&#60;b&#62;</code> &#38; c");
   assert.equal(

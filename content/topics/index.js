@@ -17,9 +17,12 @@ import heapq from "./heapq.js";
 import iteration from "./iteration.js";
 import itertools from "./itertools.js";
 import lists from "./lists.js";
+import mapFilterReduce from "./map-filter-reduce.js";
+import match from "./match.js";
 import records from "./records.js";
 import searching from "./searching.js";
 import sets from "./sets.js";
+import specialMethods from "./special-methods.js";
 import streams from "./streams.js";
 import testing from "./testing.js";
 import text from "./text.js";
@@ -46,6 +49,7 @@ export const topics = [
   comprehensions,
   tuples,
   dicts,
+  mapFilterReduce,
   sets,
   counter,
   defaultdict,
@@ -56,9 +60,11 @@ export const topics = [
   iteration,
   itertools,
   text,
+  match,
   uv,
   errors,
   classes,
+  specialMethods,
   decorators,
   typing,
   files,
