@@ -57,7 +57,7 @@ test("only the copy in Learning App links back to it", async ({ page, baseURL })
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("every topic opens, and Back returns", async ({ page }) => {
+test("every topic opens, and Back returns", { tag: "@live" }, async ({ page }) => {
   await page.goto("./");
   const list = page.getByRole("navigation", { name: "Topics" }).getByRole("link");
   await expect(list).toHaveCount(topics.length);

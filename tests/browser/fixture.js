@@ -3,6 +3,9 @@ import { findExercise, findTopic } from "../../src/catalog.js";
 
 // Every test also fails if the page reports a script error. A test that breaks the network on
 // purpose adds the errors that it expects to allowedErrors.
+//
+// Tests tagged @live also run on the public site after it is published. Keep them few: each one
+// loads the whole page again, and GitHub Pages turns away a computer that asks too often.
 export const test = base.extend({
   allowedErrors: async ({}, use) => use([]),
   page: async ({ page, allowedErrors }, use) => {

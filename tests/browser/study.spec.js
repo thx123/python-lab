@@ -162,7 +162,7 @@ test("a result counts only for the code that was checked", async ({ page }) => {
   expect((await savedProgress(page))?.answers["write-average"]).toBeUndefined();
 });
 
-test("filled code is graded by running it", async ({ page }) => {
+test("filled code is graded by running it", { tag: "@live" }, async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("./#practice/write-flatten");
   await editor(page).fill("def flatten(matrix):\n    pass");

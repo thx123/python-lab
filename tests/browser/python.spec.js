@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("./#playground");
 });
 
-test("Python loads only when code runs", async ({ page }) => {
+test("Python loads only when code runs", { tag: "@live" }, async ({ page }) => {
   const requests = [];
   page.on("request", request => requests.push(request.url()));
   for (const link of ["#learn/lists", "#review", "#practice/read-slices", "#test", "#playground"]) {
@@ -154,7 +154,7 @@ test("restarting Python undoes changes to modules", async ({ page }) => {
   await expect(output(page)).toHaveText("False False", pythonTimeout);
 });
 
-test("a package downloads when code imports it", async ({ page }) => {
+test("a package downloads when code imports it", { tag: "@live" }, async ({ page }) => {
   await runCode(page, "from sortedcontainers import SortedList\nprint(SortedList([3, 1, 2]))");
   await expect(output(page)).toHaveText("SortedList([1, 2, 3])", pythonTimeout);
 });
