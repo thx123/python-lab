@@ -6,6 +6,16 @@ import { arrowLeft, arrowRight, externalIcon } from "../icons.js";
 import { learnLink, practiceLink } from "../links.js";
 import { answerStatus, readProgress, tally } from "../progress.js";
 
+// On phones the list of topics is folded, so that the lesson comes first. Its button is hidden on
+// wider screens, so the list must open when a window grows or a tablet turns.
+const phone = matchMedia("(max-width: 860px)");
+phone.addEventListener("change", foldTopics);
+
+function foldTopics() {
+  const list = $(".topics");
+  if (list) list.open = !phone.matches;
+}
+
 export function renderLearn(root, { topic, part }) {
   const { answers } = readProgress();
   root.innerHTML = `
@@ -16,10 +26,7 @@ export function renderLearn(root, { topic, part }) {
   const parts = [...topic.ideas, ...topic.pitfalls];
   $$(".example", root).forEach((container, index) => mountExample(container, parts[index]));
   mountTrace($(".trace", root), topic.trace);
-
-  // On phones the list of topics is folded, so that the lesson comes first.
-  const list = $(".topics", root);
-  if (matchMedia("(max-width: 860px)").matches) list.open = false;
+  foldTopics();
   return part && document.getElementById(`part-${part}`);
 }
 
@@ -69,8 +76,15 @@ function lesson(topic, answers) {
         .map(exercise => exerciseRow(exercise, answers))
         .join("")}</ul>
       <p><a class="link" href="${topic.docs.url}" target="_blank" rel="noopener">Read more: ${topic.docs.label} ${externalIcon}</a></p>
-    </section>`;
+    </section>
+    <div class="lesson-end">${lessonEnd(next)}</div>`;
 }
+
+// Where to go after the exercises, so that nobody has to scroll back up.
+const lessonEnd = next =>
+  next
+    ? `<a class="button primary" href="${learnLink(next.id)}">Next topic: ${escapeHtml(next.label)} ${arrowRight}</a>`
+    : `<p>That was the last topic.</p><a class="button primary" href="#test">Take a test ${arrowRight}</a>`;
 
 const section = ({ title, text }) => `
   <section class="part" id="part-${plainId(title)}">
@@ -102,7 +116,7 @@ function mountTrace(container, { code, steps, language }) {
         `<div class="line"><b>${index + 1}</b><code>${highlight(line) || " "}</code></div>`,
     );
   container.innerHTML = `
-    <div class="panel lines">${lines.join("")}</div>
+    <div class="panel lines" tabindex="0" role="group" aria-label="Code">${lines.join("")}</div>
     <div class="trace-side">
       <div class="bar">
         <span class="mono"></span>

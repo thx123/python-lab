@@ -34,8 +34,17 @@ print(counts)`,
       output: "{'hi': 2, 'bye': 1}",
     },
     {
+      title: "Group with setdefault",
+      text: "`setdefault` returns the value for a key. If the key is missing, it first stores the default that you pass. So there is always a list to append to, even for the first name with a letter.",
+      code: `groups = {}
+for name in ["ann", "bob", "amy"]:
+    groups.setdefault(name[0], []).append(name)
+print(groups)`,
+      output: "{'a': ['ann', 'amy'], 'b': ['bob']}",
+    },
+    {
       title: "Loop and merge",
-      text: "A dict loops over its keys. `items()` gives pairs. `a | b` builds a merged dict, and the right side wins.",
+      text: "A dict loops over its keys. `items()` gives pairs. `a | b` builds a merged dict, and the right side wins. `{**a, **b}` does the same.",
       code: `defaults = {"color": "blue", "size": "M"}
 chosen = {"color": "red"}
 merged = defaults | chosen
@@ -78,9 +87,11 @@ for letter in "aba":
       title: "get can hide a stored None",
       text: "`get` returns `None` for a missing key and for a key that holds `None`. Use `in` when the difference matters.",
       code: `config = {"timeout": None}
-print(config.get("timeout"), config.get("retries"))
-print("timeout" in config, "retries" in config)`,
-      output: "None None\nTrue False",
+print(config.get("timeout"))
+print(config.get("retries"))
+print("timeout" in config)
+print("retries" in config)`,
+      output: "None\nNone\nTrue\nFalse",
     },
     {
       title: "Changing the size while looping",
@@ -181,7 +192,8 @@ print(a, b)`,
       hints: ["What is in the dict the first time a word appears?"],
       versions: [
         {
-          prompt: "`count(['hi', 'hi'])` raises `KeyError`. Which line is wrong?",
+          prompt:
+            "`count(['hi', 'hi', 'bye'])` should return `{'hi': 2, 'bye': 1}`, but raises `KeyError`. Which line is wrong?",
           code: `def count(words):
     counts = {}
     for word in words:
@@ -189,11 +201,13 @@ print(a, b)`,
     return counts`,
           line: 4,
           fix: "        counts[word] = counts.get(word, 0) + 1",
+          otherFixes: { 2: "    counts = dict.fromkeys(words, 0)" },
           checks: [{ call: "count(['hi', 'hi', 'bye'])", want: "{'hi': 2, 'bye': 1}" }],
           why: "The first time, there is no count to read. `get` supplies 0.",
         },
         {
-          prompt: "`group(['ant', 'ape'])` raises `AttributeError`. Which line is wrong?",
+          prompt:
+            "`group(['ant', 'ape', 'bee'])` should return `{'a': ['ant', 'ape'], 'b': ['bee']}`, but raises `AttributeError`. Which line is wrong?",
           code: `def group(words):
     groups = {}
     for word in words:
@@ -202,6 +216,7 @@ print(a, b)`,
     return groups`,
           line: 5,
           fix: "        groups.setdefault(letter, []).append(word)",
+          otherFixes: { 2: "    groups = {word[0]: [] for word in words}" },
           checks: [
             { call: "group(['ant', 'ape', 'bee'])", want: "{'a': ['ant', 'ape'], 'b': ['bee']}" },
           ],
@@ -214,25 +229,20 @@ print(a, b)`,
       kind: "code",
       title: "Build a dict from a sequence",
       card: "count-with-get",
-      hints: [
-        "Start with an empty dict and loop.",
-        "Decide what to do the first time a key appears.",
-      ],
       versions: [
         {
+          hints: [
+            "What is in the dict the first time a letter appears?",
+            "`get` can return something else for a missing key.",
+          ],
           prompt:
-            "Write `letter_counts(text)` with a plain dict. It maps each character to the number of times it appears.",
-          starter: `def letter_counts(text):
-    counts = {}
-    return counts
-
-
-print(letter_counts("abracadabra"))`,
-          solution: `def letter_counts(text):
+            "`letter_counts(text)` should map each character to the number of times it appears. What goes in the gap, so that it also works the first time?",
+          code: `def letter_counts(text):
     counts = {}
     for letter in text:
-        counts[letter] = counts.get(letter, 0) + 1
+        counts[letter] = «counts.get(letter, 0)» + 1
     return counts`,
+          example: `print(letter_counts("abracadabra"))`,
           checks: [
             {
               call: "letter_counts('abracadabra')",
@@ -243,19 +253,15 @@ print(letter_counts("abracadabra"))`,
           why: "`get(letter, 0)` handles the first time, so the loop needs no `if`.",
         },
         {
+          hints: ["`result.get(value, [])` gives a list, but does it store it?"],
           prompt:
-            "Write `invert(d)`. It maps each value to the list of keys that had it, in order.",
-          starter: `def invert(d):
-    result = {}
-    return result
-
-
-print(invert({"ann": "red", "bob": "blue", "eve": "red"}))`,
-          solution: `def invert(d):
+            "`invert(d)` should map each value to the list of keys that had it, in order. The gap must give a list to append to, even the first time.",
+          code: `def invert(d):
     result = {}
     for key, value in d.items():
-        result.setdefault(value, []).append(key)
+        «result.setdefault(value, [])».append(key)
     return result`,
+          example: `print(invert({"ann": "red", "bob": "blue", "eve": "red"}))`,
           checks: [
             {
               call: "invert({'ann': 'red', 'bob': 'blue', 'eve': 'red'})",

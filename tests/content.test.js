@@ -1,11 +1,24 @@
 // Runs everything the lab claims about Python in the same Python that the page uses, and checks
 // that the pieces of the content fit together.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { loadPyodide, version } from "pyodide";
-import { cards, exercises, findCard, fixedCode, groups, topics } from "../src/catalog.js";
+import {
+  answerCode,
+  cards,
+  exercises,
+  findCard,
+  fixedCode,
+  groups,
+  topics,
+} from "../src/catalog.js";
 import { pythonUrl } from "../src/runtime/config.js";
 import { installHarness } from "../src/runtime/harness.js";
+import { wrongFills } from "./wrong-fills.js";
 
 const pyodide = await loadPyodide();
 const runHarness = installHarness(pyodide);
@@ -15,6 +28,22 @@ function run(code, checks = []) {
   const send = text => (output += text);
   const result = JSON.parse(runHarness(code, JSON.stringify(checks), 10_000, send));
   return { ...result, output: output.trimEnd() };
+}
+
+// Runs code that a browser can't, such as threads, with the Python on this computer. It is a file,
+// because each new process imports it.
+function runOnDesktop(code) {
+  const folder = mkdtempSync(join(tmpdir(), "python-lab-"));
+  try {
+    writeFileSync(join(folder, "main.py"), code);
+    const options = { cwd: folder, encoding: "utf8", stdio: "pipe", timeout: 30_000 };
+    return { output: execFileSync("python3", ["main.py"], options).trimEnd(), error: null };
+  } catch (error) {
+    if (error.code) throw error; // Python is missing, or took too long.
+    return { output: error.stdout.trimEnd(), error: error.stderr.trimEnd() };
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 }
 
 const lastLine = text => text.split("\n").at(-1);
@@ -58,6 +87,24 @@ test("the page and the tests use the same Python", () => {
   assert.ok(pythonUrl.includes(`/v${version}/`), `${pythonUrl} is not version ${version}`);
 });
 
+test("asyncio.run works, and reports what can't work", () => {
+  const nested = `import asyncio
+async def inner():
+    pass
+async def main():
+    asyncio.run(inner())
+asyncio.run(main())`;
+  assert.match(run(nested).error, /cannot be called from a running event loop$/);
+  const stuck = `import asyncio
+async def main():
+    await asyncio.Event().wait()
+asyncio.run(main())`;
+  assert.match(run(stuck).error, /Every task is waiting for something that can never happen\.$/);
+  // An error doesn't get in the way of the next program.
+  const fine = run("import asyncio\nprint(asyncio.run(asyncio.sleep(0, 'fine')))");
+  assert.deepEqual([fine.output, fine.error], ["fine", null]);
+});
+
 test("ids are unique and work in a link", () => {
   for (const items of [topics, cards, exercises]) {
     const ids = items.map(item => item.id);
@@ -77,8 +124,10 @@ for (const topic of topics) {
     for (const example of [...topic.ideas, ...topic.pitfalls]) {
       await t.test(example.title, () => {
         assert.ok(example.text);
-        if (example.language === "shell") return;
-        const { output, error } = run(example.code);
+        // The browser tests run the pytest examples, because pytest has to be downloaded.
+        if (["shell", "pytest"].includes(example.language) || example.needs) return;
+        const isDesktop = example.language === "desktop";
+        const { output, error } = isDesktop ? runOnDesktop(example.code) : run(example.code);
         assert.equal(output, example.output);
         assert.equal(error && lastLine(error), example.error ?? null);
       });
@@ -106,11 +155,11 @@ for (const exercise of exercises) {
   test(`exercise: ${exercise.id}`, async t => {
     assert.equal(findCard(exercise.card)?.topic, exercise.topic, "card from another topic");
     assert.ok(exercise.versions.length >= 2, "no variation");
-    assert.ok(exercise.hints.length >= 1);
 
     for (const version of exercise.versions) {
       await t.test(`version ${version.index + 1}`, () => {
         assert.ok(version.why);
+        assert.ok(version.hints.length >= 1);
         checkVersion[exercise.kind](version);
       });
     }
@@ -118,36 +167,65 @@ for (const exercise of exercises) {
 }
 
 const checkVersion = {
-  predict({ prompt, code, choices, answer }) {
+  predict({ prompt, code, choices }) {
     assert.ok(prompt || code);
-    assert.ok(choices ? choices.length === 4 && !answer : answer);
-    if (choices) assert.equal(new Set(choices).size, 4, "two choices are the same");
+    assert.equal(choices.length, 4);
+    assert.equal(new Set(choices).size, 4, "two choices are the same");
     if (!code) return;
     const { output, error } = run(code);
-    const expected = choices ? choices[0] : answer;
-    if (error) assert.match(lastLine(error), new RegExp(`(^|\\.)${expected}\\b`));
-    else assert.equal(output, expected);
+    if (error) assert.match(lastLine(error), new RegExp(`(^|\\.)${choices[0]}\\b`));
+    else assert.equal(output, choices[0]);
   },
   debug(version) {
     const { prompt, code, line, fix, checks } = version;
     const lines = code.split("\n");
     assert.ok(prompt && fix && lines[line - 1]?.trim());
     assert.ok(!passes(code, checks), "the bug does no harm");
+    // The prompt says what goes wrong, in the same words as Python.
+    const { output, error } = run(code);
+    const wrong = error ? lastLine(error).split(":")[0].split(".").at(-1) : lastLine(output);
+    assert.ok(prompt.includes(wrong), `the prompt doesn't mention ${wrong}`);
     for (const fixable of [line, ...Object.keys(version.otherFixes ?? {}).map(Number)]) {
       const fixed = run(fixedCode(version, fixable), checks);
       assert.equal(fixed.error, null);
       for (const { passed, got } of fixed.checks) assert.ok(passed, `line ${fixable}: ${got}`);
     }
+    const answer = run(answerCode(version));
+    assert.equal(answer.error, null);
+    assert.ok(answer.output, "the answer prints nothing");
   },
-  code({ prompt, starter, solution, checks }) {
+  code(version) {
+    const { id, index, prompt, code, example, starter, solution, checks } = version;
     assert.ok(prompt);
-    assert.equal(run(starter).error, null, "the starter code fails");
-    assert.ok(!passes(starter, checks), "the starter code already passes");
-    const { error, checks: results } = run(solution, checks);
+    // Little to type: a few short gaps, where the idea is.
+    const gaps = [...code.matchAll(/«(.*?)»/g)].map(([, text]) => text);
+    assert.ok(gaps.length >= 1 && gaps.length <= 3, `${gaps.length} gaps`);
+    for (const text of gaps) assert.ok(text && text.length <= 32, `too much to type: ${text}`);
+    assert.doesNotMatch(solution, /[«»]|___/);
+    assert.doesNotMatch(run(starter).error ?? "", /SyntaxError/, "gaps break the syntax");
+    const { output, error, checks: results } = run(solution, checks);
     assert.equal(error, null);
+    assert.ok(output, "the example prints nothing");
     for (const { passed, got } of results) assert.ok(passed, got);
+    const wrong = wrongFills[`${id}/${index + 1}`];
+    assert.ok(wrong?.length, "no wrong ways to fill it in wrong-fills.js");
+    for (const fills of wrong) {
+      assert.equal(fills.length, gaps.length, `not one fill for each gap: ${fills}`);
+      const rest = [...fills];
+      const program = code.replace(/«.*?»/g, () => rest.shift());
+      assert.ok(
+        !passes(`${program}\n\n\n${example}`, checks),
+        `also passes: ${fills.join(" and ")}`,
+      );
+    }
   },
 };
+
+test("the wrong fills belong to exercises", () => {
+  const versions = exercises.flatMap(({ kind, versions }) => (kind === "code" ? versions : []));
+  const names = versions.map(({ id, index }) => `${id}/${index + 1}`);
+  assert.deepEqual(Object.keys(wrongFills).toSorted(), names.toSorted());
+});
 
 // House style: no hyphens or dashes in prose. Code spans, addresses and numbers don't count.
 function* prose(value, key = "") {
@@ -158,12 +236,13 @@ function* prose(value, key = "") {
     "card",
     "kind",
     "language",
+    "needs",
     "url",
     "code",
     "output",
     "error",
   ];
-  const more = ["starter", "solution", "fix", "otherFixes", "checks", "choices", "answer", "state"];
+  const more = ["example", "fix", "otherFixes", "checks", "choices", "state"];
   if (code.includes(key) || more.includes(key)) return;
   if (typeof value === "string") yield value;
   else if (value && typeof value === "object") {

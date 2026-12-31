@@ -1,7 +1,7 @@
 // Checks the review dates, scores and test questions.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { exercises, fixFor, sameOutput } from "../src/catalog.js";
+import { exercises, fixFor } from "../src/catalog.js";
 import { highlight, inline } from "../src/dom.js";
 import {
   readProgress,
@@ -116,11 +116,6 @@ test("a retry asks another version of what was missed", () => {
 test("shuffle puts every item in every place", () => {
   const firsts = new Set(Array.from({ length: 200 }, () => shuffle([1, 2, 3, 4])[0]));
   assert.deepEqual([...firsts].toSorted(), [1, 2, 3, 4]);
-});
-
-test("typed answers may differ in spaces and quotes, but not in anything else", () => {
-  assert.ok(sameOutput('[ "a","b" ]', "['a', 'b']"));
-  assert.ok(!sameOutput("('a', 'b')", "['a', 'b']"));
 });
 
 test("only a line that can be fixed is a right answer", () => {

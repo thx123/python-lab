@@ -21,7 +21,7 @@ export function renderPlayground(root) {
       <p class="intro">Run any Python. It runs inside this page and your code is never uploaded. A program stops after ${limits.runSeconds} seconds, and only its first ${limits.outputCharacters.toLocaleString("en")} characters of output are shown.</p>
       <div class="code-editor"></div>
       <details class="notes"><summary>What works here?</summary>
-        <p>This is Python 3.14, built for the browser by <a class="link" href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a>. Most of the standard library works. Many packages, such as <code>sortedcontainers</code> and <code>numpy</code>, download when you import them.</p>
+        <p>This is Python 3.14, built for the browser by <a class="link" href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a>. Most of the standard library works. Many packages, such as <code>numpy</code>, <code>requests</code> and <code>pytest</code>, download when you import them.</p>
         <p><code>input()</code>, threads and new processes don’t work. Every run starts with fresh variables. Imported modules and files stay until you restart Python.</p>
       </details>
     </div>`;

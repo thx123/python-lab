@@ -4,7 +4,7 @@
 
 * **Learn:** short examples that you can run and change, code to step through, and common traps.
 * **Review:** cards that come back after 1, 3, 7 and 21 days, with the ones you missed first.
-* **Practice:** predict output, find bugs, and write code that is checked for you. Each exercise has a variation.
+* **Practice:** predict output, find bugs, and fill the gaps in code, which Python checks for you. It is about understanding, so there is little to type. Each exercise has a variation.
 * **Test:** mixed questions, with a score for each topic. Your first try is recorded separately.
 * **Playground:** run any Python.
 
@@ -22,7 +22,7 @@ npm test                   # all content in real Python, then all three browsers
 npm run format
 ```
 
-The [`tests/`](tests/README.md) folder explains each check, and [`scripts/`](scripts/README.md) holds the local server. Open a pull request for each change. Merging it to `main` updates the live site.
+The [`tests/`](tests/README.md) folder explains each check, and [`scripts/`](scripts/README.md) holds the local server. GitHub Pages serves the live site from `main`.
 
 ## About
 

@@ -12,15 +12,17 @@ export default {
   ideas: [
     {
       title: "Both ends",
-      text: "`append` and `pop` work on the right. `appendleft` and `popleft` work on the left.",
+      text: "`append` and `pop` work on the right. `appendleft` and `popleft` work on the left. `remove(item)` takes out the first item that is equal, wherever it is.",
       code: `from collections import deque
 
 d = deque([1, 2, 3])
 d.append(4)
 d.appendleft(0)
 print(d)
-print(d.pop(), d.popleft(), d)`,
-      output: "deque([0, 1, 2, 3, 4])\n4 0 deque([1, 2, 3])",
+print(d.pop())
+print(d.popleft())
+print(d)`,
+      output: "deque([0, 1, 2, 3, 4])\n4\n0\ndeque([1, 2, 3])",
     },
     {
       title: "Keep the last few",
@@ -185,11 +187,11 @@ print(list(deque(range(10), maxlen=2)))`,
       kind: "debug",
       title: "The queue serves the wrong end",
       card: "deque-why",
-      hints: ["Which end do new items join, and which end leaves?"],
       versions: [
         {
+          hints: ["Which end do new items join, and which end leaves?"],
           prompt:
-            "`serve(['ann', 'bob'])` should return `['ann', 'bob']`, but the last to arrive goes first. Which line is wrong?",
+            "`serve(['ann', 'bob'])` should return `['ann', 'bob']`, but returns `['bob', 'ann']`. Which line is wrong?",
           code: `from collections import deque
 
 def serve(arrivals):
@@ -206,18 +208,19 @@ def serve(arrivals):
           why: "People join on the right, so the first in line is on the left. `pop` would make it a stack.",
         },
         {
+          hints: ["Which items arrive last?"],
           prompt:
-            "`tail([1, 2, 3], 2)` should return `[2, 3]`, but returns `[1, 2]`. Which line is wrong?",
+            "`tail([5, 3, 1], 2)` should return the last two items, `[3, 1]`, but returns `[3, 5]`. Which line is wrong?",
           code: `from collections import deque
 
 def tail(items, n):
     last = deque(maxlen=n)
     for item in reversed(items):
         last.append(item)
-    return sorted(last)`,
+    return list(last)`,
           line: 5,
           fix: "    for item in items:",
-          checks: [{ call: "tail([1, 2, 3], 2)", want: "[2, 3]" }],
+          checks: [{ call: "tail([5, 3, 1], 2)", want: "[3, 1]" }],
           why: "A bounded deque keeps whatever arrives last. Reversing the input makes the first items arrive last.",
         },
       ],
@@ -227,29 +230,25 @@ def tail(items, n):
       kind: "code",
       title: "Keep a window",
       card: "deque-maxlen",
-      hints: ["Create a `deque` with `maxlen`.", "Append each item, then use the whole deque."],
       versions: [
         {
+          hints: [
+            "Which argument makes a `deque` drop the oldest item?",
+            "How many numbers are in the window at the start?",
+          ],
           prompt:
-            "Write `moving_average(numbers, size)`. For each number, return the mean of it and up to `size - 1` numbers before it.",
-          starter: `from collections import deque
+            "For each number, `moving_average(numbers, size)` should give the mean of the last `size` numbers up to it. At the start there are fewer.",
+          code: `from collections import deque
 
 
 def moving_average(numbers, size):
-    pass
-
-
-print(moving_average([2, 4, 6, 8], 2))`,
-          solution: `from collections import deque
-
-
-def moving_average(numbers, size):
-    window = deque(maxlen=size)
+    window = deque(«maxlen=size»)
     result = []
     for number in numbers:
         window.append(number)
-        result.append(sum(window) / len(window))
+        result.append(sum(window) / «len(window)»)
     return result`,
+          example: `print(moving_average([2, 4, 6, 8], 2))`,
           checks: [
             { call: "moving_average([2, 4, 6, 8], 2)", want: "[2, 3, 5, 7]" },
             { call: "moving_average([1, 2, 3], 1)", want: "[1, 2, 3]" },
@@ -258,29 +257,24 @@ def moving_average(numbers, size):
           why: "`maxlen` drops the oldest number for you, and `len(window)` is right even before the window is full.",
         },
         {
+          hints: ["An item that comes again must leave its old place first."],
           prompt:
-            "Write `recent(items, n)`. It returns the last `n` different items, oldest first. Seeing an item again makes it the newest.",
-          starter: `from collections import deque
+            "`recent(items, n)` should return the last `n` different items, oldest first. Seeing an item again makes it the newest.",
+          code: `from collections import deque
 
 
 def recent(items, n):
-    pass
-
-
-print(recent(["a", "b", "a", "c"], 2))`,
-          solution: `from collections import deque
-
-
-def recent(items, n):
-    window = deque(maxlen=n)
+    window = deque(«maxlen=n»)
     for item in items:
         if item in window:
-            window.remove(item)
+            «window.remove(item)»
         window.append(item)
     return list(window)`,
+          example: `print(recent(["a", "b", "a", "c"], 2))`,
           checks: [
             { call: "recent(['a', 'b', 'a', 'c'], 2)", want: "['a', 'c']" },
             { call: "recent(['a', 'b', 'c', 'a'], 3)", want: "['b', 'c', 'a']" },
+            { call: "recent(['a', 'b', 'b'], 2)", want: "['a', 'b']" },
             { call: "recent([], 2)", want: "[]" },
           ],
           why: "This is the idea behind a cache that drops the least recently used item. For a large one, an `OrderedDict` finds items faster.",

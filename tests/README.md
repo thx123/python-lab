@@ -1,6 +1,7 @@
 # tests/
 
 * `content.test.js`: runs every example, trace, prediction, bug, fix and solution in the same Python version as the page.
+* `wrong-fills.js`: wrong ways to fill the gaps of each exercise. `content.test.js` makes sure that none of them passes.
 * `logic.test.js`: review dates, first tries, scores and the choice of test questions.
 * `sessions.test.js`: the rules for review rounds and tests.
 * `private.test.js`: looks for personal details and keys, because this repo is public.

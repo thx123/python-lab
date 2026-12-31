@@ -13,6 +13,7 @@ import {
 } from "../progress.js";
 import { mountQuestion, mountSolution } from "../question.js";
 import { chooseQuestions, retryQuestions, score } from "../quiz.js";
+import { stopPython } from "../runtime/python.js";
 import { recall, remember } from "../storage.js";
 
 // The current test is saved after each answer, so that a reload doesn't lose it:
@@ -49,7 +50,7 @@ function renderSetup(root, startTest) {
       <form class="filters">
         <label>Topics <select name="scope"><option value="">All topics</option><option value="missed">What I missed</option>${topics.map(({ id, label }) => `<option value="${id}">${label}</option>`).join("")}</select></label>
         <label>Questions <select name="size"><option>5</option><option selected>10</option><option>20</option></select></label>
-        <label class="checkbox"><input type="checkbox" name="code"> Include writing code</label>
+        <label class="checkbox"><input type="checkbox" name="code"> Include filling gaps in code</label>
         <button class="primary">Start test ${arrowRight}</button>
       </form>
       <p class="feedback" role="status"></p>
@@ -71,7 +72,7 @@ function renderSetup(root, startTest) {
     if (questions.length) startTest(questions);
     else
       $(".feedback", root).textContent =
-        "Nothing to ask here. Choose other topics, or include writing code.";
+        "Nothing to ask here. Choose other topics, or include filling gaps.";
   });
 }
 
@@ -157,17 +158,19 @@ function renderQuestion(root, test, show, onChange) {
     const right = await mounted.answer();
     submit.disabled = false;
     if (!root.contains(submit)) return; // The learner went elsewhere while Python was running.
-    if (typeof right === "boolean") return finishQuestion(right);
-    feedback.textContent =
-      right === null
-        ? "Python could not check this. Try again, or choose “I don’t know”."
-        : "Answer first, or choose “I don’t know”.";
+    if (typeof right === "string") {
+      feedback.textContent = `${right} You can also choose “I don’t know”.`;
+    } else finishQuestion(right);
   });
   $(".question", root).addEventListener("keydown", event => {
     if (event.key === "Enter" && event.target.matches("input")) submit.click();
   });
-  $("[data-skip]", root).addEventListener("click", () => finishQuestion(false));
+  $("[data-skip]", root).addEventListener("click", () => {
+    stopPython();
+    finishQuestion(false);
+  });
   $("[data-end]", root).addEventListener("click", () => {
+    stopPython();
     saveTest(null);
     show(null);
     $("h2", root).focus({ preventScroll: true });

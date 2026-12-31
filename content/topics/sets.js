@@ -15,10 +15,12 @@ export default {
       text: "`|` is union, `&` is intersection, `-` is difference and `^` keeps items in exactly one set. The methods `union`, `intersection`, `difference` and `symmetric_difference` do the same and accept any iterable.",
       code: `a = {1, 2, 3}
 b = {3, 4}
-print(sorted(a | b), sorted(a & b))
-print(sorted(a - b), sorted(a ^ b))
-print(sorted(a.union([9])))`,
-      output: "[1, 2, 3, 4] [3]\n[1, 2] [1, 2, 4]\n[1, 2, 3, 9]",
+print(a | b)
+print(a & b)
+print(a - b)
+print(a ^ b)
+print(a.union([9]))`,
+      output: "{1, 2, 3, 4}\n{3}\n{1, 2}\n{1, 2, 4}\n{1, 2, 3, 9}",
     },
     {
       title: "Build a set",
@@ -29,10 +31,10 @@ print(sorted(letters))`,
     },
     {
       title: "Loop over unique items in order",
-      text: "`sorted(set(items))` is the usual way. Without `sorted`, the order of strings can change from one run to the next. To keep the original order instead, use `dict.fromkeys`.",
+      text: "`sorted(set(items))` is the usual way. Without `sorted`, the order of strings can change from one run to the next. To keep the original order instead, use `dict.fromkeys`.\n\nA `key` can also give a tuple, which is compared from left to right. With `key=lambda x: (len(x), x)`, the length counts first, and names of the same length are in alphabetical order.",
       code: `fruit = ["pear", "fig", "pear", "apple"]
 print(sorted(set(fruit)))
-print(sorted(set(fruit), key=len))
+print(sorted(set(fruit), key=lambda x: (len(x), x)))
 print(list(dict.fromkeys(fruit)))`,
       output: "['apple', 'fig', 'pear']\n['fig', 'pear', 'apple']\n['pear', 'fig', 'apple']",
     },
@@ -41,17 +43,18 @@ print(list(dict.fromkeys(fruit)))`,
     title: "Find the first repeat",
     code: `seen = set()
 repeat = None
-for n in [4, 7, 4]:
+for n in [4, 7, 4, 7]:
     if n in seen:
         repeat = n
+        break
     seen.add(n)`,
     steps: [
-      { line: 6, note: "4 is new. Remember it.", state: { n: "4", seen: "{4}", repeat: "None" } },
-      { line: 6, note: "7 is new too.", state: { n: "7", seen: "{4, 7}", repeat: "None" } },
+      { line: 7, note: "4 is new. Remember it.", state: { n: "4", seen: "{4}", repeat: "None" } },
+      { line: 7, note: "7 is new too.", state: { n: "7", seen: "{4, 7}", repeat: "None" } },
       { line: 5, note: "4 is already in `seen`.", state: { n: "4", seen: "{4, 7}", repeat: "4" } },
       {
         line: 6,
-        note: "Adding it again changes nothing.",
+        note: "`break` ends the loop, so the second 7 is never read.",
         state: { n: "4", seen: "{4, 7}", repeat: "4" },
       },
     ],
@@ -60,8 +63,9 @@ for n in [4, 7, 4]:
     {
       title: "Empty braces make a dict",
       text: "Use `set()` for an empty set.",
-      code: `print(type({}).__name__, type(set()).__name__)`,
-      output: "dict set",
+      code: `print(type({}))
+print(type(set()))`,
+      output: "<class 'dict'>\n<class 'set'>",
     },
     {
       title: "A list can’t be an item",
@@ -105,15 +109,15 @@ print({[1, 2]})`,
         {
           code: `a = {1, 2, 3}
 b = {2, 3, 4}
-print(sorted(a - b), sorted(a ^ b))`,
-          choices: ["[1] [1, 4]", "[1] [2, 3]", "[4] [1, 4]", "[1, 4] [1]"],
+print(a - b, a ^ b)`,
+          choices: ["{1} {1, 4}", "{1} {2, 3}", "{4} {1, 4}", "{1, 4} {1}"],
           why: "`a - b` is in `a` but not in `b`. `a ^ b` is in exactly one of them.",
         },
         {
           code: `a = {1, 2, 3}
 b = {2, 3, 4}
-print(sorted(b - a), sorted(a & b))`,
-          choices: ["[4] [2, 3]", "[1] [2, 3]", "[4] [1, 2, 3, 4]", "[1, 4] [2, 3]"],
+print(b - a, a & b)`,
+          choices: ["{4} {2, 3}", "{1} {2, 3}", "{4} {1, 2, 3, 4}", "{1, 4} {2, 3}"],
           why: "Difference depends on the order of its sides. Intersection doesn’t.",
         },
       ],
@@ -121,18 +125,23 @@ print(sorted(b - a), sorted(a & b))`,
     {
       id: "type-sorted-unique",
       kind: "predict",
-      title: "Type the unique letters",
+      title: "Unique letters, in order",
       card: "sorted-unique",
       hints: ["First remove the duplicates. Then sort."],
       versions: [
         {
           code: `print(sorted(set("mississippi")))`,
-          answer: "['i', 'm', 'p', 's']",
+          choices: ["['i', 'm', 'p', 's']", "{'i', 'm', 'p', 's'}", "['m', 'i', 's', 'p']", "imps"],
           why: "`set` keeps one of each letter, and `sorted` returns a list, not a set.",
         },
         {
           code: `print(sorted(set("banana"), reverse=True))`,
-          answer: "['n', 'b', 'a']",
+          choices: [
+            "['n', 'b', 'a']",
+            "['a', 'b', 'n']",
+            "{'n', 'b', 'a'}",
+            "['n', 'n', 'b', 'a', 'a', 'a']",
+          ],
           why: "`sorted` always returns a list. `reverse=True` puts the largest first.",
         },
       ],
@@ -145,7 +154,8 @@ print(sorted(b - a), sorted(a & b))`,
       hints: ["What type does each line create?"],
       versions: [
         {
-          prompt: "`unique([1, 1])` raises `AttributeError`. Which line is wrong?",
+          prompt:
+            "`unique([2, 1, 1])` should return `[1, 2]`, but raises `AttributeError`. Which line is wrong?",
           code: `def unique(items):
     seen = {}
     for item in items:
@@ -160,6 +170,7 @@ print(sorted(b - a), sorted(a & b))`,
         {
           prompt:
             "`corners([[0, 0], [0, 0]])` should return 1, but raises `TypeError`. Which line is wrong?",
+          hints: ["What type is each point? Can a set hold it?"],
           code: `def corners(points):
     seen = set()
     for point in points:
@@ -178,38 +189,41 @@ print(sorted(b - a), sorted(a & b))`,
       kind: "code",
       title: "Compare two collections",
       card: "set-operators",
-      hints: ["`set(...)` accepts any iterable.", "Finish with `sorted`, which returns a list."],
       versions: [
         {
-          prompt: "Write `common(a, b)`. It returns the items in both lists, unique and sorted.",
-          starter: `def common(a, b):
-    pass
-
-
-print(common([3, 1, 2, 3], [3, 2, 5]))`,
-          solution: `def common(a, b):
-    return sorted(set(a) & set(b))`,
+          hints: [
+            "`set(...)` accepts any iterable.",
+            "Which operator keeps only what both sets have?",
+          ],
+          prompt:
+            "`common(a, b)` should return the items that are in both `a` and `b`, unique and sorted. Each can be a list or a string.",
+          code: `def common(a, b):
+    return sorted(«set(a) & set(b)»)`,
+          example: `print(common([3, 1, 2, 3], [3, 2, 5]))`,
           checks: [
             { call: "common([3, 1, 2, 3], [3, 2, 5])", want: "[2, 3]" },
             { call: "common([1], [])", want: "[]" },
+            { call: "common([1], [1, 1])", want: "[1]" },
             { call: "common('hello', 'world')", want: "['l', 'o']" },
           ],
           why: "The intersection removes duplicates and finds matches quickly, even for long lists.",
         },
         {
+          hints: [
+            "Take one set away from the other.",
+            "The sort key can be a tuple: first the length, then the name.",
+          ],
           prompt:
-            "Write `missing(required, given)`. It returns the required names that weren’t given, unique and sorted by length. Break ties alphabetically.",
-          starter: `def missing(required, given):
-    pass
-
-
-print(missing(["name", "id", "email"], ["id"]))`,
-          solution: `def missing(required, given):
-    return sorted(set(required) - set(given), key=lambda name: (len(name), name))`,
+            "`missing(required, given)` should return the required names that weren’t given. Shorter names come first, and names of the same length are in alphabetical order.",
+          code: `def missing(required, given):
+    names = «set(required) - set(given)»
+    return sorted(names, key=lambda name: «(len(name), name)»)`,
+          example: `print(missing(["name", "id", "email"], ["id"]))`,
           checks: [
             { call: "missing(['name', 'id', 'email'], ['id'])", want: "['name', 'email']" },
-            { call: "missing(['b', 'a', 'cc'], [])", want: "['a', 'b', 'cc']" },
-            { call: "missing(['id'], ['id'])", want: "[]" },
+            { call: "missing(['cc', 'd', 'b'], [])", want: "['b', 'd', 'cc']" },
+            { call: "missing(list('hgfedcba'), [])", want: "list('abcdefgh')" },
+            { call: "missing(['id'], ['id', 'extra'])", want: "[]" },
           ],
           why: "A set has no order, so equal lengths could come out either way. A tuple as the key breaks the tie.",
         },

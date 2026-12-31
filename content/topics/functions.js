@@ -12,17 +12,20 @@ export default {
   ideas: [
     {
       title: "By position, by name, or the rest",
-      text: "`*args` collects extra positional arguments in a tuple. `**kwargs` collects extra named ones in a dict. Anything after a bare `*` must be passed by name.",
-      code: `def show(first, *args, sep=", ", **kwargs):
-    print(first, args, sep, kwargs)
+      text: "`*args` collects extra positional arguments in a tuple. `**kwargs` collects extra named ones in a dict, so `kwargs.items()` gives each name with its value. Anything after `*args` or a bare `*` must be passed by name.",
+      code: `def show(first, *args, size="M", **kwargs):
+    print("first:", first)
+    print("args:", args)
+    print("size:", size)
+    print("kwargs:", kwargs)
 
-show(1, 2, 3, sep="/", color="red")
+show(1, 2, 3, size="L", color="red")
 
 def resize(image, *, width):
     return f"{image} at {width}"
 
 print(resize("cat", width=80))`,
-      output: "1 (2, 3) / {'color': 'red'}\ncat at 80",
+      output: "first: 1\nargs: (2, 3)\nsize: L\nkwargs: {'color': 'red'}\ncat at 80",
     },
     {
       title: "Spread a collection into a call",
@@ -32,8 +35,9 @@ print(resize("cat", width=80))`,
 
 size = (3, 4)
 named = {"width": 5, "height": 6}
-print(area(*size), area(**named))`,
-      output: "12 30",
+print(area(*size))
+print(area(**named))`,
+      output: "12\n30",
     },
     {
       title: "Small functions as values",
@@ -48,34 +52,44 @@ print(sorted(words, key=lambda word: word[-1]))`,
     title: "A closure keeps its variable",
     code: `def counter():
     total = 0
-    def add(n):
+    def add_up(n):
         nonlocal total
         total += n
         return total
-    return add
+    return add_up
 
 add = counter()
+name = add.__name__
 first = add(5)
 second = add(2)`,
     steps: [
-      { line: 9, note: "`counter` has returned, but `add` still holds its `total`.", state: {} },
-      { line: 10, note: "`nonlocal` lets `add` change that `total`.", state: { first: "5" } },
+      {
+        line: 10,
+        note: "`counter` returned its inner function, so `add` is `add_up`. It still holds its `total`, which is 0.",
+        state: { name: "'add_up'" },
+      },
       {
         line: 11,
+        note: "`nonlocal` lets it change that `total`.",
+        state: { name: "'add_up'", first: "5" },
+      },
+      {
+        line: 12,
         note: "The same `total` is still there, so it grows.",
-        state: { first: "5", second: "7" },
+        state: { name: "'add_up'", first: "5", second: "7" },
       },
     ],
   },
   pitfalls: [
     {
       title: "A list as the default value",
-      text: "Python evaluates a default once, when it runs the `def`. Every call then shares that list. Use `None` and create the list inside.",
+      text: "Python evaluates a default once, when it runs the `def`. Every call then shares that list, so the second call still has the 1. Use `None` and create the list inside.",
       code: `def add(item, items=[]):
     items.append(item)
     return items
 
-print(add(1), add(2))
+print(add(1))
+print(add(2))
 
 def add(item, items=None):
     if items is None:
@@ -83,18 +97,25 @@ def add(item, items=None):
     items.append(item)
     return items
 
-print(add(1), add(2))`,
-      output: "[1, 2] [1, 2]\n[1] [2]",
+print(add(1))
+print(add(2))`,
+      output: "[1]\n[1, 2]\n[1]\n[2]",
     },
     {
       title: "Functions made in a loop",
-      text: "A function looks up `n` when it is called, not when it is made. By then the loop is over. A default value captures the current one.",
-      code: `late = [lambda: n for n in range(3)]
+      text: "All three functions in `late` share one variable, `n`. They read it only when you call them. By then the loop is over and `n` is 2, so each of them returns 2.\n\nA default value is stored in the function at the moment the function is made. So `saved=n` keeps what `n` is right now: 0 in the first function, 1 in the second, 2 in the third. The last line shows what each one stored.\n\nIt is the same rule as for the shared list above, but here it helps. You will often see it written as `lambda n=n: n`. The first `n` is the function’s own parameter, and the second is the loop’s.",
+      code: `late = []
+for n in range(3):
+    late.append(lambda: n)  # Will read n when called.
+print("n is now", n)
 print([f() for f in late])
 
-fixed = [lambda n=n: n for n in range(3)]
-print([f() for f in fixed])`,
-      output: "[2, 2, 2]\n[0, 1, 2]",
+fixed = []
+for n in range(3):
+    fixed.append(lambda saved=n: saved)  # Stores n now.
+print([f() for f in fixed])
+print([f.__defaults__ for f in fixed])`,
+      output: "n is now 2\n[2, 2, 2]\n[0, 1, 2]\n[(0,), (1,), (2,)]",
     },
   ],
   cards: [
@@ -115,8 +136,9 @@ print([f() for f in fixed])`,
     },
     {
       id: "late-binding",
-      front: "What does `[f() for f in [lambda: n for n in range(3)]]` give?",
-      back: "`[2, 2, 2]`. Each function looks up `n` when it is called. `lambda n=n: n` captures the value instead.",
+      front:
+        "A loop over `range(3)` makes three functions with `lambda: n`. What do they return after the loop?",
+      back: "Each returns 2. They share one `n` and read it when they are called. `lambda saved=n: saved` stores the current value in each function instead.",
     },
   ],
   exercises: [
@@ -145,6 +167,7 @@ f(1, 2, 3, b=4, c=5)`,
     print(len(args), len(kwargs))
 
 f([1, 2, 3], x=1, y=2)`,
+          hints: ["Is the list one argument, or three?"],
           choices: ["1 2", "3 2", "4 0", "1 1"],
           why: "The list is one argument. Only `f(*[1, 2, 3])` would spread it into three.",
         },
@@ -159,29 +182,31 @@ f([1, 2, 3], x=1, y=2)`,
       versions: [
         {
           prompt:
-            "The second call to `tag` still contains the first call’s label. Which line creates the list that they share?",
+            "This prints `['a']`, then `['a', 'b']`. The second call should print only `['b']`. Which line is wrong?",
           code: `def tag(label, labels=[]):
-    labels = labels
     labels.append(label)
     return labels`,
+          example: `print(tag("a"))
+print(tag("b"))`,
           line: 1,
-          fix: "def tag(label, labels=()):\n    labels = list(labels)",
-          checks: [{ call: "(tag('a'), tag('b'))", want: "(['a'], ['b'])" }],
-          why: "The list in the first line is created once, when `def` runs. Every call that uses the default adds to the same list.",
+          fix: "def tag(label, labels=None):\n    if labels is None:\n        labels = []",
+          otherFixes: { 2: "    labels = labels + [label]" },
+          checks: [{ call: "(tag('c'), tag('d'))", want: "(['c'], ['d'])" }],
+          why: "The `[]` in the first line is created once, when `def` runs. Both calls add to that one list, so the second finds the `a` from the first.\n\nWith `None` as the default, each call makes a new list. Run the fixed code below to see `['a']`, then `['b']`. On line 2, `labels = labels + [label]` works too: it makes a new list and leaves the default empty.",
         },
         {
           prompt:
-            "`stamp()` should return a new id on every call, but never does. Which line causes it?",
-          code: `import itertools
-ids = itertools.count(1)
+            "Each call should serve the next person, but this prints `next is ann` twice. Which line is wrong?",
+          code: `waiting = ["ann", "bob", "eve", "joe"]
 
-def stamp(number=next(ids)):
-    text = f"id {number}"
-    return text`,
-          line: 4,
-          fix: "def stamp():\n    number = next(ids)",
-          checks: [{ call: "(stamp(), stamp())", want: "('id 1', 'id 2')" }],
-          why: "`next(ids)` runs once, with the `def`. Call it inside the function to get a new number each time.",
+def serve(name=waiting.pop(0)):
+    return f"next is {name}"`,
+          example: `print(serve())
+print(serve())`,
+          line: 3,
+          fix: "def serve():\n    name = waiting.pop(0)",
+          checks: [{ call: "(serve(), serve())", want: "('next is eve', 'next is joe')" }],
+          why: "`waiting.pop(0)` runs once, with the `def`, so `ann` is stored as the default. Inside the function, it runs on each call and gives the next person.",
         },
       ],
     },
@@ -190,43 +215,41 @@ def stamp(number=next(ids)):
       kind: "code",
       title: "Accept any number of arguments",
       card: "args-kwargs",
-      hints: [
-        "`*numbers` collects the arguments in a tuple.",
-        "Test `if not numbers` before dividing.",
-      ],
       versions: [
         {
+          hints: [
+            "Which mark before a parameter collects the rest of the arguments?",
+            "`numbers` is a tuple. What is true of it when nobody passes a number?",
+          ],
           prompt:
-            "Write `average(*numbers, default=0)`. It returns the mean, or `default` when there are no numbers.",
-          starter: `def average():
-    pass
-
-
-# Then try it: print(average(2, 4))`,
-          solution: `def average(*numbers, default=0):
-    if not numbers:
+            "`average` should accept any number of numbers and return their mean. Without any, it should return `default`.",
+          code: `def average(«*numbers», default=0):
+    if «not numbers»:
         return default
-    return sum(numbers) / len(numbers)`,
+    return sum(numbers) / «len(numbers)»`,
+          example: `print(average(2, 4))`,
           checks: [
             { call: "average(2, 4)", want: "3" },
             { call: "average(7)", want: "7" },
             { call: "average()", want: "0" },
             { call: "average(default=None)", want: "None" },
+            { call: "average(0, default=9)", want: "0" },
           ],
           why: "A parameter after `*numbers` can only be passed by name, so `default` never swallows a number.",
         },
         {
+          hints: [
+            "Which mark collects named arguments, and in what kind of collection?",
+            "You need the keys and the values together.",
+          ],
           prompt:
-            "Write `build_url(base, **params)`. With parameters it returns `base?a=1&b=2`, in the order given. Without them it returns `base`.",
-          starter: `def build_url(base):
-    pass
-
-
-# Then try it: print(build_url("/find", q="cat", page=2))`,
-          solution: `def build_url(base, **params):
+            '`build_url("/find", q="cat", page=2)` should return `/find?q=cat&page=2`. Without named arguments, it should return just `base`.',
+          code: `def build_url(base, «**params»):
     if not params:
         return base
-    return base + "?" + "&".join(f"{key}={value}" for key, value in params.items())`,
+    pairs = [f"{key}={value}" for key, value in «params.items()»]
+    return base + "?" + "&".join(pairs)`,
+          example: `print(build_url("/find", q="cat", page=2))`,
           checks: [
             { call: "build_url('/find', q='cat', page=2)", want: "'/find?q=cat&page=2'" },
             { call: "build_url('/home')", want: "'/home'" },

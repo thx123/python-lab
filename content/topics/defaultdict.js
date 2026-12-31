@@ -39,9 +39,11 @@ print(dict(counts))`,
       code: `from collections import defaultdict
 
 d = defaultdict(list)
-print(d.get("a"), "a" in d)
-print(d["a"], "a" in d)`,
-      output: "None False\n[] True",
+print(d.get("a"))
+print("a" in d)
+print(d["a"])
+print("a" in d)`,
+      output: "None\nFalse\n[]\nTrue",
     },
   ],
   trace: {
@@ -126,7 +128,10 @@ print(dict(d))`,
           code: `from collections import defaultdict
 
 d = defaultdict(list)
-print(d.get("a"), d["a"], d.get("a"))`,
+before = d.get("a")
+read = d["a"]
+after = d.get("a")
+print(before, read, after)`,
           choices: ["None [] []", "[] [] []", "None [] None", "KeyError"],
           why: "The first `get` finds nothing. Indexing then stores a list, so the last `get` finds it.",
         },
@@ -154,11 +159,14 @@ def count_known(seen, asked):
     return len(counts)`,
           line: 8,
           fix: "        if name not in counts:",
+          otherFixes: { 10: "    return sum(count > 0 for count in counts.values())" },
           checks: [{ call: "count_known(['a'], ['a', 'b'])", want: "1" }],
           why: "Comparing `counts[name]` with 0 first creates it. `in` only looks.",
         },
         {
-          prompt: "`group(['ab', 'ac'])` raises `TypeError`. Which line is wrong?",
+          prompt:
+            "`group(['ab', 'ac'])` should return `{'a': ['ab', 'ac']}`, but raises `TypeError`. Which line is wrong?",
+          hints: ["Does `defaultdict` need a finished list, or something it can call to make one?"],
           code: `from collections import defaultdict
 
 def group(words):
@@ -178,30 +186,22 @@ def group(words):
       kind: "code",
       title: "Group with a defaultdict",
       card: "defaultdict-group",
-      hints: [
-        "Choose the factory first: `list`, `set` or `int`?",
-        "Return `dict(groups)` for a plain dict.",
-      ],
       versions: [
         {
-          prompt:
-            "Write `by_length(words)`. It returns a plain dict from each length to the words of that length, in order.",
-          starter: `from collections import defaultdict
+          hints: [
+            "Which function makes the value for a new key?",
+            "What do the words in one group have in common?",
+          ],
+          prompt: '`by_length(["cat", "a", "dog"])` should return `{3: ["cat", "dog"], 1: ["a"]}`.',
+          code: `from collections import defaultdict
 
 
 def by_length(words):
-    pass
-
-
-print(by_length(["cat", "a", "dog"]))`,
-          solution: `from collections import defaultdict
-
-
-def by_length(words):
-    groups = defaultdict(list)
+    groups = defaultdict(«list»)
     for word in words:
-        groups[len(word)].append(word)
+        groups[«len(word)»].append(word)
     return dict(groups)`,
+          example: `print(by_length(["cat", "a", "dog"]))`,
           checks: [
             { call: "by_length(['cat', 'a', 'dog'])", want: "{3: ['cat', 'dog'], 1: ['a']}" },
             { call: "by_length([])", want: "{}" },
@@ -210,31 +210,32 @@ def by_length(words):
           why: "Returning a plain dict means that callers can’t add keys by reading them.",
         },
         {
+          hints: [
+            "`add` belongs to a set.",
+            "The line above says that `b` is a neighbor of `a`. What about the other way?",
+          ],
           prompt:
-            "Write `neighbors(edges)`. Each edge is a pair of nodes, and connects them both ways. Return a plain dict from each node to the set of its neighbors.",
-          starter: `from collections import defaultdict
+            "Each edge is a pair of nodes, and connects them both ways. `neighbors(edges)` should map each node to the set of its neighbors.",
+          code: `from collections import defaultdict
 
 
 def neighbors(edges):
-    pass
-
-
-print(neighbors([("a", "b"), ("b", "c")]))`,
-          solution: `from collections import defaultdict
-
-
-def neighbors(edges):
-    graph = defaultdict(set)
+    graph = defaultdict(«set»)
     for a, b in edges:
         graph[a].add(b)
-        graph[b].add(a)
+        «graph[b].add(a)»
     return dict(graph)`,
+          example: `print(neighbors([("a", "b"), ("b", "c")]))`,
           checks: [
             {
               call: "neighbors([('a', 'b'), ('b', 'c')])",
               want: "{'a': {'b'}, 'b': {'a', 'c'}, 'c': {'b'}}",
             },
             { call: "neighbors([('a', 'b'), ('a', 'b')])", want: "{'a': {'b'}, 'b': {'a'}}" },
+            {
+              call: "neighbors([('a', 'c'), ('b', 'c')])",
+              want: "{'a': {'c'}, 'b': {'c'}, 'c': {'a', 'b'}}",
+            },
           ],
           why: "`defaultdict(set)` also removes repeated edges. This is a common way to store a graph.",
         },

@@ -12,18 +12,24 @@ export default {
   ideas: [
     {
       title: "typing.NamedTuple",
-      text: "Write it like a class, with types. The result is still a tuple, so it unpacks, compares by value and can be a dict key.",
+      text: "Write it like a class, with types. The result is still a tuple, so it unpacks and compares by value. It can be a dict key if all its values can.\n\nIt can also have methods. In a method, `self` is the record that you call it on, so `self.x` is its `x`.",
       code: `from typing import NamedTuple
 
 class Point(NamedTuple):
     x: int
     y: int = 0
 
+    def shifted(self, dx):
+        return Point(self.x + dx, self.y)
+
 p = Point(3)
-print(p, p.x, p[1])
+print(p)
+print(p.x, p[0])
 x, y = p
-print(p == (3, 0))`,
-      output: "Point(x=3, y=0) 3 0\nTrue",
+print(y)
+print(p == (3, 0))
+print(p.shifted(2))`,
+      output: "Point(x=3, y=0)\n3 3\n0\nTrue\nPoint(x=5, y=0)",
     },
     {
       title: "collections.namedtuple",
@@ -32,13 +38,15 @@ print(p == (3, 0))`,
 
 Point = namedtuple("Point", ["x", "y"])
 p = Point(3, 4)
-print(p._fields, p._asdict())
-print(p._replace(x=10), Point._make([5, 6]))`,
-      output: "('x', 'y') {'x': 3, 'y': 4}\nPoint(x=10, y=4) Point(x=5, y=6)",
+print(p._fields)
+print(p._asdict())
+print(p._replace(x=10))
+print(Point._make([5, 6]))`,
+      output: "('x', 'y')\n{'x': 3, 'y': 4}\nPoint(x=10, y=4)\nPoint(x=5, y=6)",
     },
     {
       title: "dataclass",
-      text: "A dataclass can change by default. `frozen=True` makes it read only, and also lets it be a dict key.",
+      text: "A dataclass can change by default. `frozen=True` stops you from assigning to its fields, and lets it be a dict key if its values can be. A list inside a frozen record can still change.",
       code: `from dataclasses import dataclass, field
 
 @dataclass
@@ -140,7 +148,8 @@ class Point(NamedTuple):
     x: int
     y: int
 
-print(Point(1, 2) == (1, 2), len(Point(1, 2)))`,
+p = Point(1, 2)
+print(p == (1, 2), len(p))`,
           choices: ["True 2", "False 2", "True 1", "TypeError"],
           why: "A `NamedTuple` is a tuple with names, so it compares and counts like one.",
         },
@@ -152,7 +161,8 @@ class Point:
     x: int
     y: int
 
-print(Point(1, 2) == Point(1, 2), Point(1, 2) == (1, 2))`,
+p = Point(1, 2)
+print(p == Point(1, 2), p == (1, 2))`,
           choices: ["True False", "True True", "False False", "False True"],
           why: "A dataclass compares its fields, but only with another object of the same class.",
         },
@@ -214,7 +224,8 @@ def move(point):
           why: "A named tuple can’t change. `_replace` returns a copy with the new value.",
         },
         {
-          prompt: "This class raises `ValueError` as soon as it is defined. Which line is wrong?",
+          prompt:
+            "A new team should start with an empty list, but Python raises `ValueError` as soon as it reads the class. Which line is wrong?",
           code: `from dataclasses import dataclass, field
 
 @dataclass
@@ -236,52 +247,38 @@ def make(name):
       kind: "code",
       title: "Define a record",
       card: "record-mutable",
-      hints: [
-        "Fields are written as `name: type`.",
-        "A field with a default goes after those without.",
-      ],
       versions: [
         {
+          hints: [
+            "A field with a default is written `name: type = value`.",
+            "The point can’t change, so make a new one from it.",
+          ],
           prompt:
-            "Define `Point` as a `typing.NamedTuple` with the integers `x` and `y`, where `y` is 0 by default. Add a method `shifted(self, dx)` that returns a new point.",
-          starter: `from typing import NamedTuple
-
-
-class Point(NamedTuple):
-    pass
-
-
-print(Point)`,
-          solution: `from typing import NamedTuple
+            "`y` should be an `int` that is 0 by default. `shifted(dx)` should return a new point whose `x` is larger by `dx`.",
+          code: `from typing import NamedTuple
 
 
 class Point(NamedTuple):
     x: int
-    y: int = 0
+    y: «int = 0»
 
     def shifted(self, dx):
-        return self._replace(x=self.x + dx)`,
+        return «self._replace(x=self.x + dx)»`,
+          example: `print(Point(3).shifted(2))`,
           checks: [
             { call: "Point(3, 4)", want: "(3, 4)" },
             { call: "Point(3).y", want: "0" },
             { call: "Point(3, 4).shifted(2)", want: "(5, 4)" },
-            { call: "Point._fields", want: "('x', 'y')" },
+            { call: "Point.__annotations__['y'] is int", want: "True" },
+            { call: "isinstance(Point(3).shifted(1), Point)", want: "True" },
           ],
           why: "A `NamedTuple` can have methods. They return new records, because the fields can’t change.",
         },
         {
+          hints: ["Can a dataclass change its own fields, or does it need a copy?"],
           prompt:
-            "Define `Account` as a dataclass with `owner: str` and `balance: int`, which is 0 by default. Add a method `deposit(self, amount)` that changes the balance and returns it.",
-          starter: `from dataclasses import dataclass
-
-
-@dataclass
-class Account:
-    pass
-
-
-print(Account())`,
-          solution: `from dataclasses import dataclass
+            "`Account` is a dataclass, not a named tuple. `deposit(amount)` should add to the balance of this account and return the new balance.",
+          code: `from dataclasses import dataclass
 
 
 @dataclass
@@ -290,11 +287,13 @@ class Account:
     balance: int = 0
 
     def deposit(self, amount):
-        self.balance += amount
+        «self.balance += amount»
         return self.balance`,
+          example: `print(Account("ann", 5).deposit(3))`,
           checks: [
             { call: "Account('ann').balance", want: "0" },
-            { call: "Account('ann', 5).deposit(3)", want: "8" },
+            { call: "Account('ann').deposit(8)", want: "8" },
+            { call: "(lambda a: (a.deposit(3), a.balance))(Account('ann', 5))", want: "(8, 8)" },
             { call: "Account('ann', 5) == Account('ann', 5)", want: "True" },
             { call: "repr(Account('ann'))", want: "\"Account(owner='ann', balance=0)\"" },
           ],

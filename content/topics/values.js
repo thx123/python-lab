@@ -14,26 +14,44 @@ export default {
 b = a
 c = a.copy()
 b.append(3)
-print(a, c)`,
-      output: "[1, 2, 3] [1, 2]",
+print(a)
+print(c)`,
+      output: "[1, 2, 3]\n[1, 2]",
+    },
+    {
+      title: "Add in place, or make a new list",
+      text: "For a list, `b += [3]` adds to the list that `b` names, so `a` changes too. `b = b + [4]` builds a new list and moves `b` to it, so `a` stays as it was.",
+      code: `a = [1, 2]
+b = a
+b += [3]
+print(a)
+
+b = b + [4]
+print(a)
+print(b)`,
+      output: "[1, 2, 3]\n[1, 2, 3]\n[1, 2, 3, 4]",
     },
     {
       title: "Equal or identical",
       text: "`==` asks whether two values are equal. `is` asks whether they are the same object. Use `is` for `None`, and `==` for almost everything else.",
       code: `a = [1, 2]
 b = [1, 2]
-print(a == b, a is b)
+print(a == b)
+print(a is b)
 
 result = None
 print(result is None)`,
-      output: "True False\nTrue",
+      output: "True\nFalse\nTrue",
     },
     {
       title: "Empty means false",
-      text: 'In an `if`, these count as false: `None`, `False`, zero, and empty containers and strings. Everything else is true by default, including the string `"0"`.',
+      text: 'In an `if`, these count as false: `None`, `False`, zero, and empty containers and strings. Everything else is true by default, including the string `"0"`.\n\n`x or y` gives `x` if it counts as true, and `y` otherwise.',
       code: `for value in [0, "", [], None, "0", [0]]:
-    print(repr(value), bool(value))`,
-      output: "0 False\n'' False\n[] False\nNone False\n'0' True\n[0] True",
+    print(repr(value), bool(value))
+
+print("ann" or "guest")
+print("" or "guest")`,
+      output: "0 False\n'' False\n[] False\nNone False\n'0' True\n[0] True\nann\nguest",
     },
   ],
   trace: {
@@ -57,12 +75,14 @@ b.append(4)`,
   pitfalls: [
     {
       title: "Multiplying a nested list",
-      text: "`[[0] * 2] * 3` repeats one inner list three times. Build a new row for each pass with a comprehension.",
+      text: "`[[0] * 2] * 3` repeats one inner list three times. Make a new row on each pass of a loop instead. You will also see this loop on one line, as `[[0] * 2 for _ in range(3)]`.",
       code: `grid = [[0] * 2] * 3
 grid[0][0] = 9
 print(grid)
 
-grid = [[0] * 2 for _ in range(3)]
+grid = []
+for _ in range(3):
+    grid.append([0] * 2)
 grid[0][0] = 9
 print(grid)`,
       output: "[[9, 0], [9, 0], [9, 0]]\n[[9, 0], [0, 0], [0, 0]]",
@@ -76,8 +96,9 @@ a = [[1], [2]]
 shallow = a.copy()
 deep = copy.deepcopy(a)
 a[0].append(9)
-print(shallow, deep)`,
-      output: "[[1, 9], [2]] [[1], [2]]",
+print(shallow)
+print(deep)`,
+      output: "[[1, 9], [2]]\n[[1], [2]]",
     },
   ],
   cards: [
@@ -156,6 +177,7 @@ print(a)`,
     return "full"`,
           line: 2,
           fix: "    if items is None:",
+          otherFixes: { 3: '        return "missing" if items is None else "empty"' },
           checks: [{ call: "describe([])", want: "'empty'" }],
           why: "An empty list counts as false, so `not items` catches it first. `items is None` separates missing from empty.",
         },
@@ -166,47 +188,51 @@ print(a)`,
       kind: "code",
       title: "Build a grid of separate rows",
       card: "shared-rows",
-      hints: [
-        "Each row must be created again, not repeated.",
-        "Put `[value] * width` inside a comprehension that runs once for each row.",
-      ],
       versions: [
         {
+          hints: [
+            "What would `grid.append(row)` add on the second pass?",
+            "How do you make a new list with the same items?",
+          ],
           prompt:
-            "Write `make_grid(height, width)`. It returns a grid of zeros where changing one row leaves the others alone.",
-          starter: `def make_grid(height, width):
-    return [[0] * width] * height
-
-
-grid = make_grid(2, 3)
+            "`make_grid(height, width)` should return a grid of zeros where changing one row leaves the others alone. What do you add on each pass?",
+          code: `def make_grid(height, width):
+    row = [0] * width
+    grid = []
+    for _ in range(height):
+        grid.append(«row.copy()»)
+    return grid`,
+          example: `grid = make_grid(2, 3)
 grid[0][0] = 9
 print(grid)`,
-          solution: `def make_grid(height, width):
-    return [[0] * width for _ in range(height)]`,
           checks: [
             { call: "make_grid(2, 3)", want: "[[0, 0, 0], [0, 0, 0]]" },
             { call: "make_grid(0, 3)", want: "[]" },
             { call: "len({id(row) for row in make_grid(3, 1)})", want: "3" },
           ],
-          why: "The comprehension evaluates `[0] * width` for every row. Repeating numbers is safe, because they can’t change.",
+          why: "`grid.append(row)` would add the same list each time, so changing one row would change them all. A copy is a new list. `[0] * width` in the gap works too, because it also makes a new list on each pass.",
         },
         {
+          hints: [
+            "How many lists does `empty = []` make?",
+            "Where does the code run once for each name?",
+          ],
           prompt:
-            "Write `make_buckets(names)`. It returns a dict that gives every name its own empty list.",
-          starter: `def make_buckets(names):
-    return dict.fromkeys(names, [])
-
-
-buckets = make_buckets(["a", "b"])
+            "`make_buckets(names)` should give every name its own empty list. Would `empty` do in the gap?",
+          code: `def make_buckets(names):
+    empty = []
+    buckets = {}
+    for name in names:
+        buckets[name] = «[]»
+    return buckets`,
+          example: `buckets = make_buckets(["a", "b"])
 buckets["a"].append(1)
 print(buckets)`,
-          solution: `def make_buckets(names):
-    return {name: [] for name in names}`,
           checks: [
             { call: "make_buckets(['a', 'b'])", want: "{'a': [], 'b': []}" },
             { call: "len({id(v) for v in make_buckets('abc').values()})", want: "3" },
           ],
-          why: "`dict.fromkeys(names, [])` stores one list under every key. A dict comprehension makes a new list each time.",
+          why: "`empty` is one list, so all names would share it. Writing `[]` inside the loop makes a new list for each name. `dict.fromkeys(names, [])` has the same problem as `empty`.",
         },
       ],
     },

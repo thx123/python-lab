@@ -29,8 +29,7 @@
   display: grid;
   gap: 8px;
 }
-.panel + .choices,
-.typed {
+.panel + .choices {
   margin-top: 14px;
 }
 .choice {
@@ -44,6 +43,7 @@
 .choice code {
   min-width: 0;
   overflow-wrap: anywhere;
+  white-space: pre-wrap; /* A space at the start can be what tells two choices apart. */
 }
 .choice input {
   flex: none;
@@ -53,8 +53,7 @@
 label.line:has(input:not(:disabled)):hover {
   background-color: var(--hover);
 }
-.choice:has(:checked),
-.typed input:focus {
+.choice:has(:checked) {
   border-color: var(--tone);
 }
 label.line:has(:checked) {
@@ -65,14 +64,12 @@ label.line:has(:checked) {
   outline: 2px solid var(--tone);
   outline-offset: -2px;
 }
-.choice.right,
-.typed .right {
+.choice.right {
   border-color: var(--green);
   color: inherit;
   background: color-mix(in srgb, var(--green) 12%, transparent);
 }
-.choice.wrong,
-.typed .wrong {
+.choice.wrong {
   border-color: var(--red);
   color: inherit;
   background: color-mix(in srgb, var(--red) 12%, transparent);
@@ -87,20 +84,15 @@ label.line.wrong {
   border-left-color: var(--red);
   background: color-mix(in srgb, var(--red) 14%, transparent);
 }
-.typed {
-  display: grid;
-  gap: 5px;
-  font-size: 13px;
+.gaps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin: 0 0 10px;
+  font-size: 14px;
   color: var(--faint);
-}
-.typed input {
-  min-height: 42px;
-  padding: 8px 12px;
-  border: 1px solid var(--rail);
-  border-radius: 9px;
-  background: var(--card);
-  color: var(--ink);
-  font: 16px var(--mono);
 }
 .answer-actions {
   margin: 16px 0 10px;

@@ -21,7 +21,7 @@ print(even_squares)`,
     },
     {
       title: "Flatten a ragged matrix",
-      text: "Write the two `for` parts in the same order as nested loops, outer first. Rows can have any length, and an empty row adds nothing.",
+      text: "Write the two `for` parts in the same order as nested loops, outer first. Rows can have any length, and an empty row adds nothing.\n\nThe inner loop can go through anything. If each item is a line of text, `line.split()` gives its words.",
       code: `matrix = [[1, 2], [3, 4, 5], [], [6]]
 flat = [item for row in matrix for item in row]
 print(flat)`,
@@ -42,9 +42,9 @@ print(sum(chain.from_iterable(matrix)))`,
       text: "Braces make a dict or a set. Parentheses make a generator, which produces one item at a time and never holds them all.",
       code: `words = ["hi", "hello", "hey"]
 print({word: len(word) for word in words})
-print(sorted({word[0] for word in words}))
+print({word[0] for word in words})
 print(sum(len(word) for word in words))`,
-      output: "{'hi': 2, 'hello': 5, 'hey': 3}\n['h']\n10",
+      output: "{'hi': 2, 'hello': 5, 'hey': 3}\n{'h'}\n10",
     },
   ],
   trace: {
@@ -136,9 +136,9 @@ print([n * 10 if n > 2 else n for n in nums])`,
       kind: "predict",
       title: "Which loop is outer?",
       card: "flatten-order",
-      hints: ["Rewrite it as two nested loops. The first `for` is the outer one."],
       versions: [
         {
+          hints: ["Rewrite it as two nested loops. The first `for` is the outer one."],
           code: `print([a + b for a in "xy" for b in "12"])`,
           choices: [
             "['x1', 'x2', 'y1', 'y2']",
@@ -149,6 +149,7 @@ print([n * 10 if n > 2 else n for n in nums])`,
           why: "The first `for` is the outer loop. `b` runs through all its values before `a` moves on.",
         },
         {
+          hints: ["Find the outer brackets first. Which `for` belongs to those brackets?"],
           code: `print([[a + b for a in "xy"] for b in "12"])`,
           choices: [
             "[['x1', 'y1'], ['x2', 'y2']]",
@@ -165,10 +166,11 @@ print([n * 10 if n > 2 else n for n in nums])`,
       kind: "debug",
       title: "Fix the loop order",
       card: "flatten-order",
-      hints: ["Which name is used before it exists?"],
       versions: [
         {
-          prompt: "`flatten([[1], [2]])` raises `NameError`. Which line is wrong?",
+          hints: ["Which name is used before it exists?"],
+          prompt:
+            "`flatten([[1], [], [2, 3]])` should return `[1, 2, 3]`, but raises `NameError`. Which line is wrong?",
           code: `def flatten(matrix):
     return [
         item
@@ -180,6 +182,7 @@ print([n * 10 if n > 2 else n for n in nums])`,
           why: "The outer loop must come first, because the inner loop uses `row`.",
         },
         {
+          hints: ["Which part decides what goes into the result?"],
           prompt:
             "`evens([[1, 2], [4]])` should return `[2, 4]`, but it returns the rows. Which line is wrong?",
           code: `def evens(matrix):
@@ -201,21 +204,17 @@ print([n * 10 if n > 2 else n for n in nums])`,
       kind: "code",
       title: "Flatten and filter",
       card: "flatten-order",
-      hints: [
-        "Start with two nested loops, then write their `for` lines in the same order.",
-        "The expression goes first, and any `if` goes last.",
-      ],
       versions: [
         {
+          hints: [
+            "Write it as two nested loops first. The `for` parts go in the same order.",
+            "A name must exist before another loop can use it.",
+          ],
           prompt:
-            "Write `flatten(matrix)` with one comprehension. Rows can have different lengths, or be empty.",
-          starter: `def flatten(matrix):
-    pass
-
-
-print(flatten([[1, 2], [3, 4, 5], [], [6]]))`,
-          solution: `def flatten(matrix):
-    return [item for row in matrix for item in row]`,
+            "`flatten([[1, 2], [3]])` should return `[1, 2, 3]`. Put the loops in the right order.",
+          code: `def flatten(matrix):
+    return [item for «row» in matrix for «item» in «row»]`,
+          example: `print(flatten([[1, 2], [3, 4, 5], [], [6]]))`,
           checks: [
             { call: "flatten([[1, 2], [3, 4, 5], [], [6]])", want: "[1, 2, 3, 4, 5, 6]" },
             { call: "flatten([[], []])", want: "[]" },
@@ -224,15 +223,15 @@ print(flatten([[1, 2], [3, 4, 5], [], [6]]))`,
           why: "The outer `for` comes first. An empty row gives the inner loop nothing to do, so it needs no special case.",
         },
         {
+          hints: [
+            "The first loop goes through the lines. What does the second go through?",
+            "The `if` at the end decides which words stay.",
+          ],
           prompt:
-            "Write `long_words(lines, size)`. Each line is a string. Return every word with at least `size` letters, in order.",
-          starter: `def long_words(lines, size):
-    pass
-
-
-print(long_words(["a tiny cat", "", "sleeps"], 4))`,
-          solution: `def long_words(lines, size):
-    return [word for line in lines for word in line.split() if len(word) >= size]`,
+            "Each line is a string. `long_words(lines, size)` should return every word with at least `size` letters, in order.",
+          code: `def long_words(lines, size):
+    return [word for line in lines for word in «line.split()» if «len(word) >= size»]`,
+          example: `print(long_words(["a tiny cat", "", "sleeps"], 4))`,
           checks: [
             { call: "long_words(['a tiny cat', '', 'sleeps'], 4)", want: "['tiny', 'sleeps']" },
             { call: "long_words(['one two'], 9)", want: "[]" },

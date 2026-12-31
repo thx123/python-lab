@@ -7,6 +7,8 @@ const searchBox = page => page.getByRole("searchbox", { name: "Search topics" })
 const views = [
   "#learn/comprehensions",
   "#learn/uv",
+  "#learn/threads",
+  `#learn/${topics.at(-1).id}`,
   "#review",
   "#practice",
   "#practice/read-slices",
@@ -94,7 +96,7 @@ test("/ searches everything, and Escape clears", async ({ page }) => {
   }
 });
 
-test("/ can be typed in the editor and in answers", async ({ page }) => {
+test("/ can be typed in the editor", async ({ page }) => {
   await page.goto("./#playground");
   const code = page.getByRole("textbox", { name: "Python code" });
   await code.fill("");
@@ -155,6 +157,34 @@ test("on a phone, the list of topics is folded", async ({ page }) => {
   await page.locator(".topics summary").click();
   await dicts.click();
   await expect(heading(page)).toHaveText(findTopic("dicts").title);
+});
+
+test("the list of topics comes back when the window grows", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./#learn/lists");
+  const dicts = page
+    .getByRole("navigation", { name: "Topics" })
+    .getByRole("link", { name: "Dicts" });
+  await expect(dicts).toBeHidden();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(dicts).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(dicts).toBeHidden();
+});
+
+test("the end of each lesson leads to the next one", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`./#learn/${topics[0].id}`);
+  const end = page.locator(".lesson-end");
+  for (const topic of topics.slice(1)) {
+    await end.getByRole("link", { name: `Next topic: ${topic.label}`, exact: true }).click();
+    await expect(heading(page)).toHaveText(topic.title.replaceAll("`", ""));
+    await expect(heading(page)).toBeFocused();
+    await expect(heading(page)).toBeInViewport();
+  }
+  await expect(end).toContainText("That was the last topic.");
+  await end.getByRole("link", { name: "Take a test" }).click();
+  await expect(heading(page)).toHaveText("Test yourself");
 });
 
 test("the page works when storage is blocked", async ({ page }) => {

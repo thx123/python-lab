@@ -21,7 +21,7 @@ print([heapq.heappop(heap) for _ in range(4)])`,
     },
     {
       title: "Priorities",
-      text: "Push tuples with the priority first. When priorities are equal, Python compares the next item, so add a counter to keep the order of arrival.",
+      text: "Push tuples with the priority first. When priorities are equal, Python compares the next item, so add a counter to keep the order of arrival. `count()` gives 0, 1, 2 and so on, one for each `next`.",
       code: `import heapq
 from itertools import count
 
@@ -121,7 +121,9 @@ heapq.heappush(heap, (1, {"name": "b"}))`,
 h = [7, 3, 9]
 heapq.heapify(h)
 heapq.heappush(h, 1)
-print(heapq.heappop(h), heapq.heappop(h))`,
+first = heapq.heappop(h)
+second = heapq.heappop(h)
+print(first, second)`,
           choices: ["1 3", "1 7", "7 3", "9 7"],
           why: "Each pop takes the smallest that is left.",
         },
@@ -153,13 +155,14 @@ def largest(numbers):
     return heap[-1]`,
           line: 6,
           fix: "    return heapq.nlargest(1, heap)[0]",
-          otherFixes: { 5: "    heap.sort()" },
+          otherFixes: { 4: "    heap = sorted(numbers)", 5: "    heap.sort()" },
           checks: [{ call: "largest([1, 2, 9, 3])", want: "9" }],
           why: "Only the front of a heap is guaranteed. The last item can be anything, so ask for the largest.",
         },
         {
           prompt:
             "`urgent([(5, 'low'), (1, 'high')])` should return `'high'`, but returns `'low'`. Which line is wrong?",
+          hints: ["Which item must be in front before you call `heappop`?"],
           code: `import heapq
 
 def urgent(tasks):
@@ -180,27 +183,17 @@ def urgent(tasks):
       kind: "code",
       title: "Take the best few",
       card: "heap-top-n",
-      hints: [
-        "`nlargest` and `merge` do most of the work.",
-        "Pass a `key` to compare by one part.",
-      ],
       versions: [
         {
+          hints: ["Looping over a dict gives its names. The `key` function gets one name."],
           prompt:
-            "Write `top(scores, n)`. The dict maps names to points. Return the `n` names with the most points, highest first.",
-          starter: `import heapq
+            "`scores` maps names to points. `top(scores, n)` should return the `n` names with the most points, highest first.",
+          code: `import heapq
 
 
 def top(scores, n):
-    pass
-
-
-print(top({"ann": 3, "bob": 7, "eve": 5}, 2))`,
-          solution: `import heapq
-
-
-def top(scores, n):
-    return heapq.nlargest(n, scores, key=scores.get)`,
+    return heapq.nlargest(n, scores, key=«scores.get»)`,
+          example: `print(top({"ann": 3, "bob": 7, "eve": 5}, 2))`,
           checks: [
             { call: "top({'ann': 3, 'bob': 7, 'eve': 5}, 2)", want: "['bob', 'eve']" },
             { call: "top({'ann': 3}, 5)", want: "['ann']" },
@@ -208,23 +201,20 @@ def top(scores, n):
           why: "Looping over a dict gives its names, and `scores.get` looks up the points for each.",
         },
         {
+          hints: [
+            "What can you put between the priority and the name to remember the order of arrival?",
+          ],
           prompt:
-            "Write `run_order(tasks)`. Each task is `(priority, name)`, and 1 is most urgent. Return the names in order. Tasks with equal priority keep their order.",
-          starter: `import heapq
+            "Each task is `(priority, name)`, and 1 is most urgent. `run_order(tasks)` should return the names in order, and tasks with equal priority in the order they came. What do you push?",
+          code: `import heapq
 
 
 def run_order(tasks):
-    pass
-
-
-print(run_order([(2, "write"), (1, "test"), (2, "ask")]))`,
-          solution: `import heapq
-
-
-def run_order(tasks):
-    heap = [(priority, position, name) for position, (priority, name) in enumerate(tasks)]
-    heapq.heapify(heap)
-    return [heapq.heappop(heap)[2] for _ in tasks]`,
+    heap = []
+    for position, (priority, name) in enumerate(tasks):
+        heapq.heappush(heap, «(priority, position, name)»)
+    return [heapq.heappop(heap)[-1] for _ in tasks]`,
+          example: `print(run_order([(2, "write"), (1, "test"), (2, "ask")]))`,
           checks: [
             {
               call: "run_order([(2, 'write'), (1, 'test'), (2, 'ask')])",
@@ -232,7 +222,7 @@ def run_order(tasks):
             },
             { call: "run_order([])", want: "[]" },
           ],
-          why: "The position breaks ties. For a fixed list, `sorted` with a key is simpler; a heap pays off when tasks keep arriving.",
+          why: "Tuples compare from left to right, so the position breaks ties before Python looks at the names. For a fixed list, `sorted` with a key is simpler. A heap pays off when tasks keep arriving.",
         },
       ],
     },

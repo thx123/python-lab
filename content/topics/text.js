@@ -4,30 +4,34 @@ export default {
   group: "data",
   title: "How do you search and shape text?",
   intro:
-    "A string can’t change, so every string method returns a new one. String methods cover most jobs. Use a regular expression when the text follows a pattern.\n\nText is `str`, and raw data is `bytes`. Encoding turns one into the other.",
+    "A string can’t change, so methods such as `strip` and `lower` return a new one. String methods cover most jobs. Use a regular expression when the text follows a pattern.\n\nText is `str`, and raw data is `bytes`. Encoding turns one into the other.",
   docs: { label: "re: regular expressions", url: "https://docs.python.org/3/library/re.html" },
   ideas: [
     {
       title: "Split, join and format",
-      text: "`split()` without arguments splits on any whitespace. `join` belongs to the separator. After the colon, an f string takes a format such as `.2f`.",
+      text: "`split()` without arguments splits on any whitespace. `join` belongs to the separator. After the colon, an f string takes a format: `.2f` gives two decimals, and `03d` fills a number up to three digits.",
       code: `line = "  ann,  bob "
 names = [name.strip() for name in line.split(",")]
 print(names)
 print(" and ".join(names))
-print(f"{3.14159:.2f} {7:03d} {names[0]!r}")`,
-      output: "['ann', 'bob']\nann and bob\n3.14 007 'ann'",
+print(f"{3.14159:.2f}")
+print(f"{7:03d}")`,
+      output: "['ann', 'bob']\nann and bob\n3.14\n007",
     },
     {
       title: "Find a pattern",
-      text: '`findall` returns every match. `search` returns the first as a match object, or `None`. Write patterns as raw strings, `r"..."`, so that Python leaves the backslashes alone.',
+      text: '`findall` returns every match. `search` returns the first as a match object, or `None`. Write patterns as raw strings, `r"..."`, so that Python leaves the backslashes alone.\n\n`\\d` is a digit, `\\w` is a letter, digit or underscore, and `\\s` is a space, tab or line end. `+` means one or more. Parentheses make a group. If a pattern has groups, `findall` returns the groups instead of the whole match.',
       code: String.raw`import re
 
 text = "ann: 31, bob: 25"
 print(re.findall(r"\d+", text))
+print(re.findall(r"(\w+): (\d+)", text))
 
 match = re.search(r"(\w+): (\d+)", text)
-print(match.group(), match.group(1), match.span())`,
-      output: "['31', '25']\nann: 31 ann (0, 7)",
+print(match.group())
+print(match.group(1))
+print(match.span())`,
+      output: "['31', '25']\n[('ann', '31'), ('bob', '25')]\nann: 31\nann\n(0, 7)",
     },
     {
       title: "Replace and split by pattern",
@@ -43,13 +47,16 @@ print(re.split(r"[,;] ?", "a, b;c"))`,
       title: "Text and bytes",
       text: "`encode` turns text into `bytes`, which can’t change. A `bytearray` can. An index gives a number, not a letter.",
       code: `data = "né".encode("utf-8")
-print(data, len("né"), len(data))
+print(data)
+print(len("né"))
+print(len(data))
 print(data.decode("utf-8"))
 
 buffer = bytearray(b"ABC")
 buffer[0] = 90
-print(buffer, buffer[1])`,
-      output: "b'n\\xc3\\xa9' 2 3\nné\nbytearray(b'ZBC') 66",
+print(buffer)
+print(buffer[1])`,
+      output: "b'n\\xc3\\xa9'\n2\n3\nné\nbytearray(b'ZBC')\n66",
     },
   ],
   trace: {
@@ -168,20 +175,21 @@ print(re.findall(r"(\w)=(\d)", "a=1 b=2"))`,
       versions: [
         {
           prompt:
-            "`clean(' Ann ')` should return `'ann'`, but nothing is stripped. Which line is wrong?",
+            "`clean(' Ann ')` should return `'ann'`, but returns `' ann '`. Which line is wrong?",
           code: `def clean(name):
     name = name.lower()
     name.strip()
     return name`,
           line: 3,
           fix: "    name = name.strip()",
-          otherFixes: { 4: "    return name.strip()" },
+          otherFixes: { 2: "    name = name.strip().lower()", 4: "    return name.strip()" },
           checks: [{ call: "clean(' Ann ')", want: "'ann'" }],
           why: "Strings can’t change. `strip` returns a new one, which this line throws away.",
         },
         {
           prompt:
             "`row([1, 2])` should return `'1,2'`, but raises `TypeError`. Which line is wrong?",
+          hints: ["What type must every item have before `join` can use it?"],
           code: `def row(values):
     cells = list(values)
     text = ",".join(cells)
@@ -204,7 +212,8 @@ print(re.findall(r"(\w)=(\d)", "a=1 b=2"))`,
         {
           code: `import re
 
-print(re.search(r"\\[(.*)\\]", "[a] and [b]").group(1))`,
+match = re.search(r"\\[(.*)\\]", "[a] and [b]")
+print(match.group(1))`,
           choices: ["a] and [b", "a", "[a] and [b]", "b"],
           why: "`.*` runs to the last `]` in the text. `.*?` would stop at the first.",
         },
@@ -222,56 +231,51 @@ print(re.sub(r"<.*?>", "", "<i>hi</i> you"))`,
       kind: "code",
       title: "Pull data out of text",
       card: "findall-search",
-      hints: [
-        "Would `split` do, or does the text follow a pattern?",
-        "Convert the numbers with `int`.",
-      ],
       versions: [
         {
+          hints: [
+            "The first group matches the name. The second must match one or more digits.",
+            "`findall` returns strings.",
+          ],
           prompt:
-            "Write `ages(text)`. It turns `'ann: 31, bob: 25'` into `{'ann': 31, 'bob': 25}`. There may be extra spaces.",
-          starter: `import re
+            '`ages("ann: 31, bob: 25")` should return `{"ann": 31, "bob": 25}`. Finish the pattern, and turn each age into a number. An entry without a number is left out.',
+          code: String.raw`import re
 
 
 def ages(text):
-    pass
-
-
-print(ages("ann: 31, bob: 25"))`,
-          solution: String.raw`import re
-
-
-def ages(text):
-    return {name: int(age) for name, age in re.findall(r"(\w+)\s*:\s*(\d+)", text)}`,
+    pairs = re.findall(r"(\w+)\s*:\s*«(\d+)»", text)
+    return {name: «int(age)» for name, age in pairs}`,
+          example: `print(ages("ann: 31, bob: 25"))`,
           checks: [
             { call: "ages('ann: 31, bob: 25')", want: "{'ann': 31, 'bob': 25}" },
-            { call: "ages('eve :  7')", want: "{'eve': 7}" },
+            { call: "ages('eve :  7, max: 101')", want: "{'eve': 7, 'max': 101}" },
+            { call: "ages('ann: 31, bob: unknown')", want: "{'ann': 31}" },
             { call: "ages('')", want: "{}" },
           ],
-          why: "With two groups, `findall` returns pairs that a dict comprehension can unpack.",
+          why: "With two groups, `findall` returns pairs that a dict comprehension can unpack. `\\s*` allows spaces around the colon, or none.",
         },
         {
+          hints: [
+            "Square brackets match one character out of a set, such as `[a-z]`.",
+            "Which mark means one or more?",
+          ],
           prompt:
-            "Write `slug(title)`. It returns the lowercase words joined by underscores, without punctuation, so `'Hello, World!'` gives `'hello_world'`.",
-          starter: `import re
+            '`slug("Hello, World!")` should return `"hello_world"`. Finish the pattern, so that it finds each run of digits and letters from `a` to `z`.',
+          code: `import re
 
 
 def slug(title):
-    pass
-
-
-print(slug("Hello, World!"))`,
-          solution: String.raw`import re
-
-
-def slug(title):
-    return "_".join(re.findall(r"[a-z0-9]+", title.lower()))`,
+    words = re.findall(r"«[a-z0-9]+»", title.lower())
+    return «"_".join(words)»`,
+          example: `print(slug("Hello, World!"))`,
           checks: [
             { call: "slug('Hello, World!')", want: "'hello_world'" },
             { call: "slug('  Top 10  tips ')", want: "'top_10_tips'" },
+            { call: "slug('one__two')", want: "'one_two'" },
+            { call: "slug('v2beta')", want: "'v2beta'" },
             { call: "slug('?!')", want: "''" },
           ],
-          why: "Finding the parts to keep is often simpler than removing everything else.",
+          why: "Finding the parts to keep is often simpler than removing everything else. `\\w+` is close, but `_` counts as a `\\w` too.",
         },
       ],
     },

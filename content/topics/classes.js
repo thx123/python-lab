@@ -4,7 +4,7 @@ export default {
   group: "programs",
   title: "How do data and behavior live together?",
   intro:
-    "A class makes objects that hold data and have methods. `self` is the object that the method was called on.\n\nMethods with double underscores, such as `__repr__` and `__eq__`, connect your class to `print`, `==`, `len` and the rest of Python.",
+    "A class makes objects that hold data and have methods. `self` is the object that the method was called on.\n\nMethods with double underscores connect your class to the rest of Python: `__repr__` to `print`, `__eq__` to `==`, and `__len__` to `len`.",
   docs: {
     label: "Python tutorial: classes",
     url: "https://docs.python.org/3/tutorial/classes.html",
@@ -61,8 +61,9 @@ print(Temperature.to_fahrenheit(100))`,
     def __str__(self):
         return f"\${self.amount}"
 
-print(Money(5), [Money(5)])`,
-      output: "$5 [Money(5)]",
+print(Money(5))
+print([Money(5)])`,
+      output: "$5\n[Money(5)]",
     },
     {
       title: "Extend a class",
@@ -78,8 +79,10 @@ class Dog(Animal):
     def speak(self):
         return super().speak() + ": woof"
 
-print(Dog("Rex").speak(), isinstance(Dog("Rex"), Animal))`,
-      output: "Rex makes a sound: woof True",
+rex = Dog("Rex")
+print(rex.speak())
+print(isinstance(rex, Animal))`,
+      output: "Rex makes a sound: woof\nTrue",
     },
   ],
   trace: {
@@ -90,15 +93,24 @@ print(Dog("Rex").speak(), isinstance(Dog("Rex"), Animal))`,
 a = Robot()
 b = Robot()
 a.arms = 4
+first = (a.arms, b.arms)
 Robot.arms = 6
-seen = (a.arms, b.arms)`,
+second = (a.arms, b.arms)`,
     steps: [
-      { line: 6, note: "This stores `arms` on `a` alone.", state: {} },
-      { line: 7, note: "This changes the class, which `b` still reads from.", state: {} },
+      {
+        line: 7,
+        note: "Line 6 stored `arms` on `a` alone. `b` has none of its own, so Python looks at the class and finds 2.",
+        state: { first: "(4, 2)" },
+      },
       {
         line: 8,
-        note: "Python looks at the object first, and then at its class.",
-        state: { seen: "(4, 6)" },
+        note: "This changes the class.",
+        state: { first: "(4, 2)" },
+      },
+      {
+        line: 9,
+        note: "`a` still has its own 4. `b` reads the new value from the class.",
+        state: { first: "(4, 2)", second: "(4, 6)" },
       },
     ],
   },
@@ -177,6 +189,7 @@ print(A(), [A()])`,
         return "repr"
 
 print(A(), f"{A()}")`,
+          hints: ["What does Python use if there is no `__str__`?"],
           choices: ["repr repr", "str repr", "repr A()", "AttributeError"],
           why: "Without `__str__`, Python falls back to `__repr__`. It doesn’t work the other way round.",
         },
@@ -222,25 +235,28 @@ print(a.items, b.items)`,
       hints: ["Where does the value live: on the class, or on the object?"],
       versions: [
         {
-          prompt: "Every playlist shows the songs of all the others. Which line is wrong?",
+          prompt:
+            "Only `rock` gets a song, so this should print `[]` for `jazz`. It prints `['Kashmir']`. Which line is wrong?",
           code: `class Playlist:
     songs = []
 
     def add(self, song):
-        self.songs.append(song)
-        return self.songs
-
-def two():
-    a, b = Playlist(), Playlist()
-    a.add("x")
-    return b.add("y")`,
+        self.songs.append(song)`,
+          example: `rock = Playlist()
+jazz = Playlist()
+rock.add("Kashmir")
+print(jazz.songs)`,
           line: 2,
           fix: "    def __init__(self):\n        self.songs = []",
-          checks: [{ call: "two()", want: "['y']" }],
+          otherFixes: { 5: "        self.songs = self.songs + [song]" },
+          checks: [
+            { call: "(lambda a, b: (a.add('x'), b.songs)[1])(Playlist(), Playlist())", want: "[]" },
+          ],
           why: "The list belongs to the class. Creating it in `__init__` gives each playlist its own.",
         },
         {
           prompt: "`area(3)` should return 9, but raises `TypeError`. Which line is wrong?",
+          hints: ["How do you read a `@property`?"],
           code: `class Square:
     def __init__(self, side):
         self.side = side
@@ -263,35 +279,33 @@ def area(side):
     {
       id: "write-class",
       kind: "code",
-      title: "Write a small class",
+      title: "Finish a small class",
       card: "property",
-      hints: ["Store the data in `__init__`.", "A property is a method with `@property` above it."],
       versions: [
         {
+          hints: [
+            "Which decorator lets you read a method like an attribute?",
+            "A class method receives the class as `cls`, and calling a class creates an object.",
+          ],
           prompt:
-            "Write `Rectangle(width, height)` with a read only property `area`, a class method `square(side)`, and a `__repr__` that shows `Rectangle(2, 3)`.",
-          starter: `class Rectangle:
+            "`Rectangle(2, 3).area` should be 6, without parentheses. `Rectangle.square(4)` should make a rectangle with equal sides.",
+          code: `class Rectangle:
     def __init__(self, width, height):
         self.width = width
         self.height = height
 
-
-print(Rectangle(2, 3))`,
-          solution: `class Rectangle:
-    def __init__(self, width, height):
-        self.width = width
-        self.height = height
-
-    @property
+    @«property»
     def area(self):
         return self.width * self.height
 
-    @classmethod
+    @«classmethod»
     def square(cls, side):
-        return cls(side, side)
+        return «cls(side, side)»
 
     def __repr__(self):
         return f"Rectangle({self.width}, {self.height})"`,
+          example: `print(Rectangle(2, 3).area)
+print(Rectangle.square(4))`,
           checks: [
             { call: "Rectangle(2, 3).area", want: "6" },
             { call: "Rectangle.square(4).area", want: "16" },
@@ -301,16 +315,13 @@ print(Rectangle(2, 3))`,
           why: "The area is computed when it is read, so it is never out of date. `cls(...)` also works for classes that extend this one.",
         },
         {
+          hints: [
+            "`len` calls a method with a special name, as `print` does with `__str__`.",
+            "The top is the last item of the list, if there is one.",
+          ],
           prompt:
-            "Write `Stack` with `push(item)`, `pop()`, `len(stack)` and a read only property `top`, which is `None` when the stack is empty.",
-          starter: `class Stack:
-    def __init__(self):
-        self._items = []
-
-
-stack = Stack()
-print(stack)`,
-          solution: `class Stack:
+            "Make `len(stack)` work. `stack.top` should be the last item, or `None` when the stack is empty.",
+          code: `class Stack:
     def __init__(self):
         self._items = []
 
@@ -320,16 +331,20 @@ print(stack)`,
     def pop(self):
         return self._items.pop()
 
-    def __len__(self):
+    def «__len__»(self):
         return len(self._items)
 
     @property
     def top(self):
-        return self._items[-1] if self._items else None`,
+        return «self._items[-1]» if self._items else None`,
+          example: `stack = Stack()
+stack.push("a")
+stack.push("b")
+print(stack.top)`,
           checks: [
             {
-              call: "(lambda s: (s.push(1), s.push(2), s.pop(), s.top, len(s))[2:])(Stack())",
-              want: "(2, 1, 1)",
+              call: "(lambda s: (s.push(1), s.push(2), s.top, len(s), s.pop(), s.top)[2:])(Stack())",
+              want: "(2, 2, 2, 1)",
             },
             { call: "Stack().top", want: "None" },
             { call: "len(Stack())", want: "0" },

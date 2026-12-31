@@ -101,6 +101,7 @@ uv add requests           # recorded and locked`,
         },
         {
           prompt: "You need `pytest` to develop the project, but its users don’t. What do you run?",
+          hints: ["Which one records it apart from what the project itself needs?"],
           choices: [
             "uv add --dev pytest",
             "uv add pytest",
@@ -125,6 +126,7 @@ uv add requests           # recorded and locked`,
         },
         {
           prompt: "Which of these should you leave out of Git?",
+          hints: ["Which one can `uv sync` rebuild from the others?"],
           choices: [".venv", "uv.lock", "pyproject.toml", ".python-version"],
           why: "`.venv` is large, specific to your computer and easy to rebuild. The other three describe how to rebuild it.",
         },

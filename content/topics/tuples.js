@@ -86,8 +86,9 @@ except ValueError as error:
     {
       title: "The comma makes the tuple",
       text: "Parentheses alone only group. A tuple with one item needs a comma after it.",
-      code: `print(type((1)).__name__, type((1,)).__name__)`,
-      output: "int tuple",
+      code: `print(type((1)))
+print(type((1,)))`,
+      output: "<class 'int'>\n<class 'tuple'>",
     },
     {
       title: "Parameters can’t unpack",
@@ -154,7 +155,8 @@ print(head, body)`,
       hints: ["Write the rows under each other and read down the columns."],
       versions: [
         {
-          code: `print(list(zip(*[[1, 2, 3], [4, 5, 6]])))`,
+          code: `rows = [[1, 2, 3], [4, 5, 6]]
+print(list(zip(*rows)))`,
           choices: [
             "[(1, 4), (2, 5), (3, 6)]",
             "[[1, 4], [2, 5], [3, 6]]",
@@ -179,7 +181,8 @@ print(list(zip(*rows)))`,
       hints: ["How many values does each side have?"],
       versions: [
         {
-          prompt: "`names([('ann', 3)])` raises `ValueError`. Which line is wrong?",
+          prompt:
+            "`names([('ann', 3)])` should return `['0: ann']`, but raises `ValueError`. Which line is wrong?",
           code: `def names(scores):
     result = []
     for index, name, score in enumerate(scores):
@@ -192,7 +195,8 @@ print(list(zip(*rows)))`,
         },
         {
           prompt:
-            "`contains(('a', 'b'), 'a')` should be true, but it is false. Which line is wrong?",
+            "`contains(('a', 'b'), 'a')` should return `True`, but returns `False`. Which line is wrong?",
+          hints: ["What type is `wanted`?"],
           code: `def contains(pair, item):
     wanted = (item,)
     if wanted in pair:
@@ -211,18 +215,17 @@ print(list(zip(*rows)))`,
       kind: "code",
       title: "Turn rows into columns",
       card: "transpose-zip",
-      hints: ["`zip(*matrix)` does most of the work.", "It yields tuples. Convert each one."],
       versions: [
         {
+          hints: [
+            "`zip` needs each row as an argument of its own.",
+            "`zip` yields tuples, but the result needs lists.",
+          ],
           prompt:
-            "Write `transpose(matrix)`. It returns a list of lists. All rows have the same length.",
-          starter: `def transpose(matrix):
-    pass
-
-
-print(transpose([[1, 2, 3], [4, 5, 6]]))`,
-          solution: `def transpose(matrix):
-    return [list(column) for column in zip(*matrix)]`,
+            "`transpose(matrix)` should turn the rows into columns, and return a list of lists.",
+          code: `def transpose(matrix):
+    return [«list(column)» for column in zip(«*matrix»)]`,
+          example: `print(transpose([[1, 2, 3], [4, 5, 6]]))`,
           checks: [
             { call: "transpose([[1, 2, 3], [4, 5, 6]])", want: "[[1, 4], [2, 5], [3, 6]]" },
             { call: "transpose([[7]])", want: "[[7]]" },
@@ -231,20 +234,24 @@ print(transpose([[1, 2, 3], [4, 5, 6]]))`,
           why: "`zip(*matrix)` groups each column in a tuple, and `list` converts it. An empty matrix gives `zip` no arguments, so it yields nothing.",
         },
         {
+          hints: [
+            "`zip` needs each pair as an argument of its own.",
+            "`zip()` without arguments yields nothing, so there is nothing to unpack.",
+          ],
           prompt:
-            "Write `split_pairs(pairs)`. It turns `[('a', 1), ('b', 2)]` into `(['a', 'b'], [1, 2])`. For no pairs it returns `([], [])`.",
-          starter: `def split_pairs(pairs):
-    pass
-
-
-print(split_pairs([("a", 1), ("b", 2)]))`,
-          solution: `def split_pairs(pairs):
-    return [a for a, b in pairs], [b for a, b in pairs]`,
+            '`split_pairs([("a", 1), ("b", 2)])` should return `(["a", "b"], [1, 2])`. What needs its own case, and how do you hand the pairs to `zip`?',
+          code: `def split_pairs(pairs):
+    if «not pairs»:
+        return [], []
+    names, values = zip(«*pairs»)
+    return list(names), list(values)`,
+          example: `print(split_pairs([("a", 1), ("b", 2)]))`,
           checks: [
             { call: "split_pairs([('a', 1), ('b', 2)])", want: "(['a', 'b'], [1, 2])" },
+            { call: "split_pairs([('a', 1)])", want: "(['a'], [1])" },
             { call: "split_pairs([])", want: "([], [])" },
           ],
-          why: "`zip(*pairs)` also works, but it yields nothing for an empty list, so unpacking its two results would fail.",
+          why: "`zip(*pairs)` yields one tuple with all the names and one with all the values. For an empty list it yields nothing, and unpacking that into two names would fail.",
         },
       ],
     },

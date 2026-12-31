@@ -23,7 +23,7 @@ print(settings["color"], settings["size"])`,
     },
     {
       title: "maps and parents are properties",
-      text: "Read them without parentheses. `maps` is the list of dicts, in search order. `parents` is a new `ChainMap` without the first dict.",
+      text: "Read both without parentheses. `maps` is an ordinary attribute that holds the list of dicts, in search order. `parents` is a property, and gives a new `ChainMap` without the first dict.",
       code: `from collections import ChainMap
 
 settings = ChainMap({"color": "red"}, {"color": "blue", "size": "M"})
@@ -70,7 +70,7 @@ after = settings["size"]`,
   pitfalls: [
     {
       title: "Calling maps or parents",
-      text: "They are properties, not methods, so parentheses try to call the result.",
+      text: "They aren’t methods, so parentheses try to call what they hold.",
       code: `from collections import ChainMap
 
 settings = ChainMap({"a": 1}, {"a": 2})
@@ -132,7 +132,10 @@ print(s["port"], s["host"])`,
 
 s = ChainMap({"x": 1}, {"x": 2})
 child = s.new_child({"x": 3})
-print(child["x"], child.parents["x"], s["x"])`,
+newest = child["x"]
+skipped = child.parents["x"]
+original = s["x"]
+print(newest, skipped, original)`,
           choices: ["3 1 1", "3 2 1", "1 2 1", "3 3 3"],
           why: "`new_child` returns a new chain and leaves `s` alone. `child.parents` skips only the new dict.",
         },
@@ -180,7 +183,8 @@ print(settings["size"], user)`,
       hints: ["Which names need parentheses, and which don’t?"],
       versions: [
         {
-          prompt: "`layers({'a': 1}, {'b': 2})` raises `TypeError`. Which line is wrong?",
+          prompt:
+            "`layers({'a': 1}, {'b': 2})` should return 2, but raises `TypeError`. Which line is wrong?",
           code: `from collections import ChainMap
 
 def layers(first, second):
@@ -190,11 +194,12 @@ def layers(first, second):
           line: 5,
           fix: "    count = len(chain.maps)",
           checks: [{ call: "layers({'a': 1}, {'b': 2})", want: "2" }],
-          why: "`maps` is a property that holds a list. The parentheses try to call that list.",
+          why: "`maps` isn’t a method. It is an attribute that holds a list, and the parentheses try to call that list.",
         },
         {
           prompt:
             "`configure({'size': 'M'}, {'size': 'L'})` should let the user win and return `'L'`. It returns `'M'`. Which line is wrong?",
+          hints: ["Which dict does a `ChainMap` search first?"],
           code: `from collections import ChainMap
 
 def configure(defaults, user):
@@ -213,59 +218,51 @@ def configure(defaults, user):
       kind: "code",
       title: "Layer some settings",
       card: "chainmap-order",
-      hints: ["Put the strongest layer first.", "`dict(chain)` flattens the result."],
       versions: [
         {
+          hints: [
+            "Which test lets 0 through, but not `None`?",
+            "`ChainMap` searches its dicts from left to right.",
+          ],
           prompt:
-            "Write `load_config(defaults, env, cli)`. It returns a plain dict where `cli` beats `env` and `env` beats `defaults`. Ignore `cli` values that are `None`.",
-          starter: `from collections import ChainMap
+            "In `load_config(defaults, env, cli)`, `cli` should beat `env`, and `env` should beat `defaults`. Values of `None` in `cli` don’t count, but 0 and `False` do.",
+          code: `from collections import ChainMap
 
 
 def load_config(defaults, env, cli):
-    pass
-
-
-print(load_config({"port": 80, "debug": False}, {"port": 9000}, {"debug": True, "port": None}))`,
-          solution: `from collections import ChainMap
-
-
-def load_config(defaults, env, cli):
-    given = {key: value for key, value in cli.items() if value is not None}
-    return dict(ChainMap(given, env, defaults))`,
+    given = {key: value for key, value in cli.items() if «value is not None»}
+    return dict(ChainMap(«given, env, defaults»))`,
+          example: `print(load_config({"port": 80, "debug": False}, {"port": 9000}, {"debug": True, "port": None}))`,
           checks: [
             {
               call: "load_config({'port': 80, 'debug': False}, {'port': 9000}, {'debug': True, 'port': None})",
               want: "{'port': 9000, 'debug': True}",
             },
-            { call: "load_config({'n': 5}, {}, {'n': 0})", want: "{'n': 0}" },
+            { call: "load_config({'n': 5}, {'n': 6}, {'n': 0})", want: "{'n': 0}" },
+            { call: "load_config({'n': 5}, {}, {})", want: "{'n': 5}" },
           ],
           why: "Options that the user leaves out often arrive as `None`. Testing `is not None` keeps real values such as 0 and `False`.",
         },
         {
+          hints: ["Which attribute lists the dicts in search order?"],
           prompt:
-            "Write `source(name, chain)`. It returns the position of the dict in a `ChainMap` that supplies `name`, or `None` if no dict has it.",
-          starter: `from collections import ChainMap
+            "`source(name, chain)` should return the position of the dict in a `ChainMap` that supplies `name`, or `None` if no dict has it.",
+          code: `from collections import ChainMap
 
 
 def source(name, chain):
-    pass
-
-
-print(source("size", ChainMap({"color": "red"}, {"size": "M"})))`,
-          solution: `from collections import ChainMap
-
-
-def source(name, chain):
-    for position, layer in enumerate(chain.maps):
-        if name in layer:
+    for position, layer in enumerate(«chain.maps»):
+        if «name in layer»:
             return position
     return None`,
+          example: `print(source("size", ChainMap({"color": "red"}, {"size": "M"})))`,
           checks: [
             { call: "source('size', ChainMap({'color': 'red'}, {'size': 'M'}))", want: "1" },
             { call: "source('a', ChainMap({'a': 1}, {'a': 2}))", want: "0" },
+            { call: "source('a', ChainMap({'a': None}, {'a': 2}))", want: "0" },
             { call: "source('z', ChainMap({}))", want: "None" },
           ],
-          why: "`maps` lists the dicts in search order, so the first match is the one that `ChainMap` would use.",
+          why: "`maps` lists the dicts in search order, so the first match is the one that `ChainMap` would use. `in` also finds a key whose value is `None` or 0.",
         },
       ],
     },

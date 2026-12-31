@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "try, except, else, finally",
-      text: "`except` handles the error. `else` runs if there was none. `finally` always runs. Keep only the line that can fail inside `try`.",
+      text: "`except` handles the error. `else` runs if there was none. `finally` always runs. Keep only the line that can fail inside `try`.\n\nPython checks several `except` parts from top to bottom and runs the first that fits. Some errors are kinds of another: `KeyError` is a kind of `LookupError`, so `except LookupError` catches it too.",
       code: `def parse(text):
     try:
         number = int(text)
@@ -42,12 +42,13 @@ def port(settings):
 try:
     port({})
 except ConfigError as error:
-    print(error, "|", repr(error.__cause__))`,
-      output: "port is missing | KeyError('port')",
+    print(error)
+    print("caused by", repr(error.__cause__))`,
+      output: "port is missing\ncaused by KeyError('port')",
     },
     {
       title: "Clean up with with",
-      text: "A context manager runs code before and after the block, even if the block raises. Files, locks and database transactions work this way.",
+      text: "A context manager runs code before and after the block, even if the block raises. Files, locks and database transactions work this way.\n\n`@contextmanager` makes one from a function. The code before `yield` runs first, then the `with` block, then the code after `yield`.",
       code: `from contextlib import contextmanager
 
 @contextmanager
@@ -98,7 +99,7 @@ finally:
       text: "`except Exception` around a lot of code also hides your own typos. Name the error, and keep the block small.",
       code: `def total(prices):
     try:
-        return sum(prizes)
+        return sum(prizes)  # A typo: prizes.
     except Exception:
         return 0
 
@@ -108,19 +109,14 @@ print(total([5, 5]))`,
     {
       title: "Returning from finally",
       text: "A `return` in `finally` replaces the result and silences the error. Python 3.14 warns about it when it compiles the code.",
-      code: `import warnings
-warnings.simplefilter("ignore")
-
-source = '''
-def risky():
+      code: `def risky():
     try:
         1 / 0
     finally:
         return "fine"
-'''
-exec(source)
+
 print(risky())`,
-      output: "fine",
+      output: "main.py:5: SyntaxWarning: 'return' in a 'finally' block\n  return \"fine\"\nfine",
     },
   ],
   cards: [
@@ -173,6 +169,7 @@ else:
     print("c", end=" ")
 finally:
     print("d")`,
+          hints: ["Which block runs only if nothing failed? Which runs either way?"],
           choices: ["a c d", "a d", "a b d", "a c"],
           why: "Nothing was raised, so `else` runs. `finally` runs either way.",
         },
@@ -202,6 +199,7 @@ except ValueError:
     print("bad")
 else:
     int("x")`,
+          hints: ["Which lines does the `except` watch?"],
           choices: ["ValueError", "bad", "4", "None"],
           why: "The `except` covers only the `try` block. The error in `else` isn’t caught.",
         },
@@ -222,6 +220,10 @@ else:
         return int(settings["n"])
     except Exception:
         return 0`,
+          example: `try:
+    print(load({"n": "five"}))
+except ValueError as error:
+    print("ValueError:", error)`,
           line: 4,
           fix: "    except KeyError:",
           checks: [
@@ -232,14 +234,16 @@ else:
         },
         {
           prompt:
-            "`safe_div(1, 0)` should return `None`, but raises an error. Which line is wrong?",
+            "`safe_div(1, 0)` should return `None`, but raises `ZeroDivisionError`. Which line is wrong?",
           code: `def safe_div(a, b):
     try:
         return a / b
     except ValueError:
         return None`,
           line: 4,
+          hints: ["Which error does dividing by zero raise?"],
           fix: "    except ZeroDivisionError:",
+          otherFixes: { 3: "        return a / b if b else None" },
           checks: [{ call: "safe_div(1, 0)", want: "None" }],
           why: "Dividing by zero raises `ZeroDivisionError`. An `except` that names another error doesn’t catch it.",
         },
@@ -250,57 +254,43 @@ else:
       kind: "code",
       title: "Handle the failure",
       card: "with-cleanup",
-      hints: ["Which exact error can the risky line raise?", "Keep only that line in `try`."],
       versions: [
         {
+          hints: ['Which error does `int("x")` raise?'],
           prompt:
-            "Write `to_ints(texts)`. It returns a pair: the numbers, and the texts that aren’t numbers.",
-          starter: `def to_ints(texts):
-    pass
-
-
-print(to_ints(["1", "x", "3"]))`,
-          solution: `def to_ints(texts):
+            '`to_ints(["1", "x", "3"])` should return the numbers, and the texts that aren’t numbers: `([1, 3], ["x"])`. Other mistakes should still raise their error.',
+          code: `def to_ints(texts):
     numbers, bad = [], []
     for text in texts:
         try:
             numbers.append(int(text))
-        except ValueError:
-            bad.append(text)
+        except «ValueError»:
+            «bad.append(text)»
     return numbers, bad`,
+          example: `print(to_ints(["1", "x", "3"]))`,
           checks: [
             { call: "to_ints(['1', 'x', '3'])", want: "([1, 3], ['x'])" },
+            { call: "to_ints(['x', 'bad'])", want: "([], ['x', 'bad'])" },
             { call: "to_ints([])", want: "([], [])" },
             { call: "to_ints([None])", raises: "TypeError" },
           ],
           why: "The `try` is inside the loop, so one bad text doesn’t stop the rest. `None` still raises, because it isn’t text at all.",
         },
         {
+          hints: [
+            "Where in this function does the `with` block run?",
+            "An error in the block is raised at that place.",
+          ],
           prompt:
-            "Write a context manager `ignore(kind)`. It hides errors of that kind raised in its block, and lets others through.",
-          starter: `from contextlib import contextmanager
-
-
-@contextmanager
-def ignore(kind):
-    yield
-
-
-def try_it(kind, text):
-    with ignore(kind):
-        return int(text)
-    return "ignored"
-
-
-print(try_it(ValueError, "4"))`,
-          solution: `from contextlib import contextmanager
+            "`with ignore(ValueError):` should hide errors of that kind raised in its block, and let others through.",
+          code: `from contextlib import contextmanager
 
 
 @contextmanager
 def ignore(kind):
     try:
-        yield
-    except kind:
+        «yield»
+    except «kind»:
         pass
 
 
@@ -308,6 +298,8 @@ def try_it(kind, text):
     with ignore(kind):
         return int(text)
     return "ignored"`,
+          example: `print(try_it(ValueError, "4"))
+print(try_it(ValueError, "x"))`,
           checks: [
             { call: "try_it(ValueError, '4')", want: "4" },
             { call: "try_it(ValueError, 'x')", want: "'ignored'" },

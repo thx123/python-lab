@@ -12,6 +12,10 @@
   min-height: 40px;
   padding: 5px 8px 0 16px;
 }
+.panel-head > div {
+  display: flex;
+  gap: 7px;
+}
 .listing,
 .output pre,
 .editor textarea {

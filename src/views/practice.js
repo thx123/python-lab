@@ -86,7 +86,8 @@ function nextToDo(exercise, answers) {
 }
 
 function renderExercise(root, exercise, question, onChange) {
-  const { id, title, topic, versions, hints } = exercise;
+  const { id, title, topic, versions } = exercise;
+  const { hints } = question;
   root.innerHTML = `
     <article class="narrow exercise" data-tone="${topic.tone}">
       <div class="bar">
@@ -146,11 +147,14 @@ function renderExercise(root, exercise, question, onChange) {
   function showOnward() {
     const variation = versions[(question.index + 1) % versions.length];
     const next = nextToDo(exercise, readProgress().answers);
+    // The next exercise can belong to a topic that the learner hasn't read yet, so offer that first.
+    const lesson = next && next.topic.id !== topic.id ? next.topic : undefined;
     const onward = $(".onward", root);
     onward.hidden = false;
     onward.innerHTML = `
       ${variation !== question ? `<a class="button" href="${practiceLink(id, variation.index)}">Try a variation</a>` : ""}
-      ${next ? `<a class="button primary" href="${practiceLink(next.id)}">Next: ${escapeHtml(next.title)} ${arrowRight}</a>` : '<a class="button primary" href="#test">All solved. Take a test</a>'}`;
+      ${lesson ? `<a class="button primary" href="${learnLink(lesson.id)}">Learn next: ${escapeHtml(lesson.label)} ${arrowRight}</a>` : ""}
+      ${next ? `<a class="button ${lesson ? "" : "primary"}" href="${practiceLink(next.id)}">Next: ${escapeHtml(next.title)} ${arrowRight}</a>` : '<a class="button primary" href="#test">All solved. Take a test</a>'}`;
   }
 
   checkButton.addEventListener("click", async () => {
@@ -158,13 +162,8 @@ function renderExercise(root, exercise, question, onChange) {
     const right = await mounted.answer();
     checkButton.disabled = false;
     if (!root.contains(feedback)) return; // The learner went elsewhere while Python was running.
-    if (right === undefined) {
-      feedback.innerHTML = `<p>${isCode ? "Not checked, so nothing was recorded." : "Choose or type an answer first."}</p>`;
-      return;
-    }
-    if (right === null) {
-      feedback.innerHTML =
-        "<p>Python could not check this, so nothing was recorded. Predict and debug exercises work without it.</p>";
+    if (typeof right === "string") {
+      feedback.innerHTML = `<p>${escapeHtml(right)}</p>`;
       return;
     }
     record(right);

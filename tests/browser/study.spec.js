@@ -26,6 +26,24 @@ test("Learn runs an example and lets the learner change it", async ({ page }) =>
   await expect(output(page)).toHaveText("[0, 1, 2]");
 });
 
+test("Close brings the original example back", async ({ page }) => {
+  await page.goto("./#learn/values");
+  const [idea] = findTopic("values").ideas;
+  const example = page.locator(".example").first();
+  const tryIt = example.getByRole("button", { name: "Try it" });
+  await tryIt.click();
+  await editor(page).fill("while True: pass");
+  await button(page, "Close").click(); // Even while Python loads or runs.
+  await expect(editor(page)).toHaveCount(0);
+  await expect(tryIt).toBeFocused();
+  await expect(example.locator(".listing")).toHaveText(idea.code);
+  await expect(example.locator(".output pre")).toHaveText(idea.output);
+
+  await tryIt.click();
+  await expect(editor(page)).toHaveValue(idea.code);
+  await expect(output(page)).toHaveText(idea.output, pythonTimeout);
+});
+
 test("a trace steps forward and back", async ({ page }) => {
   await page.goto("./#learn/values");
   const trace = page.locator(".trace");
@@ -43,7 +61,7 @@ test("a trace steps forward and back", async ({ page }) => {
 test("a missed prediction can be retried, and the first try stays a miss", async ({ page }) => {
   await page.goto("./#practice/read-slices");
   await button(page, "Check answer").click();
-  await expect(feedback(page)).toHaveText("Choose or type an answer first.");
+  await expect(feedback(page)).toHaveText("Choose an answer first.");
   await button(page, "Hint").click();
   await expect(page.locator(".hints li")).toHaveCount(1);
 
@@ -69,14 +87,6 @@ test("a missed prediction can be retried, and the first try stays a miss", async
   await expect(page.locator(".question")).toContainText("x[::-2]");
 });
 
-test("a typed prediction ignores spaces and kinds of quotes", async ({ page }) => {
-  await page.goto("./#practice/type-append/2");
-  const input = page.getByRole("textbox", { name: "Type the output exactly" });
-  await input.fill('["a","b","c","de"]');
-  await input.press("Enter");
-  await expect(feedback(page)).toContainText("Right.");
-});
-
 test("a bug can be found on any line that would fix it", async ({ page }) => {
   await page.goto("./#practice/second-pass");
   for (const [line, result] of [
@@ -91,12 +101,71 @@ test("a bug can be found on any line that would fix it", async ({ page }) => {
     await expect(feedback(page)).toContainText(result);
     if (result === "Not yet.") await button(page, "Try again").click();
   }
-  await expect(page.locator(".explanation")).toContainText("You could fix it on line 4 instead.");
+  await expect(page.locator(".explanation")).toContainText(
+    "You could fix it on line 3 or 4 instead.",
+  );
 });
 
-test("written code is graded by running it", async ({ page }) => {
+test("a click selects a gap, and code with gaps isn't graded", async ({ page }) => {
+  await page.goto("./#practice/write-average");
+  await button(page, "Check answer").click();
+  await expect(feedback(page)).toHaveText("Fill every gap first. There is a ___ on line 1.");
+  expect((await savedProgress(page))?.answers["write-average"]).toBeUndefined();
+
+  const code = editor(page);
+  const selected = () =>
+    code.evaluate(area => area.value.slice(area.selectionStart, area.selectionEnd));
+  const clickAt = position =>
+    code.evaluate((area, caret) => {
+      area.focus();
+      area.setSelectionRange(caret, caret);
+      area.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }, position);
+  const text = await code.inputValue();
+  await clickAt(text.indexOf("___") + 1);
+  expect(await selected()).toBe("___");
+  await page.keyboard.type("*numbers");
+  await expect(code).toHaveValue(text.replace("___", "*numbers"));
+  await clickAt(0);
+  expect(await selected()).toBe("");
+
+  // The button goes from gap to gap, and leaves longer names alone.
+  await code.fill(`a___b = 1\nx = ___\ny = ___\n${"z".repeat(300)}`);
+  for (const line of [2, 3, 2]) {
+    await button(page, "Next gap").click();
+    await expect(code).toBeFocused();
+    expect(await selected()).toBe("___");
+    const before = await code.evaluate(area => area.value.slice(0, area.selectionStart));
+    expect(before.split("\n")).toHaveLength(line);
+    expect(await code.evaluate(area => area.scrollLeft)).toBe(0); // The gap is in view.
+  }
+});
+
+test("a result counts only for the code that was checked", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("./#practice/write-average");
+  const { solution } = findExercise("write-average").versions[0];
+  const slow = `${solution}\nimport time\ntime.sleep(1)`;
+  await editor(page).fill(slow);
+  await button(page, "Run").click();
+  await button(page, "Check answer").click(); // Takes the place of the run.
+  await expect(page.locator(".editor .status")).toHaveText("Running…", pythonTimeout);
+  await expect(button(page, "Stop")).toBeVisible();
+  await editor(page).fill("broken");
+  await expect(feedback(page)).toContainText("The code changed during the check", pythonTimeout);
+  expect((await savedProgress(page))?.answers["write-average"]).toBeUndefined();
+
+  await editor(page).fill(slow);
+  await button(page, "Check answer").click();
+  await button(page, "Stop").click();
+  await expect(feedback(page)).toHaveText("Stopped, so nothing was recorded.");
+  expect((await savedProgress(page))?.answers["write-average"]).toBeUndefined();
+});
+
+test("filled code is graded by running it", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("./#practice/write-flatten");
+  await editor(page).fill("def flatten(matrix):\n    pass");
   await button(page, "Check answer").click();
   await expect(page.locator(".checks li")).toHaveCount(3, pythonTimeout);
   await expect(page.locator(".checks li").first()).toContainText("Got None");
@@ -116,12 +185,43 @@ test("written code is graded by running it", async ({ page }) => {
   await expect(page.locator(".row", { hasText: "Flatten and filter" })).toContainText("Solved");
 });
 
+test("an answer prints something when you run it", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("./#practice/shared-default");
+  await button(page, "Show answer").click();
+  const answer = page.locator(".runnable");
+  await answer.getByRole("button", { name: "Try it" }).click();
+  await expect(answer.locator("pre")).toHaveText("['a']\n['b']", pythonTimeout);
+});
+
+test("a variation can have its own hints", async ({ page }) => {
+  await page.goto("./#practice/write-chunks");
+  await button(page, "Hint").click();
+  await expect(page.locator(".hints li")).toContainText("the start of one piece");
+  await page.getByRole("link", { name: "Variation 1" }).click();
+  await button(page, "Hint").click();
+  await expect(page.locator(".hints li")).toContainText("Cut the list at n.");
+  await expect(button(page, "Hint")).toBeHidden();
+});
+
 test("looking at the answer first counts as a miss", async ({ page }) => {
   await page.goto("./#practice/merge-order");
   await button(page, "Show answer").click();
   await expect(feedback(page)).toContainText("Recorded as a miss");
   await expect(page.locator(".solution")).toContainText("{'x': 1, 'y': 3, 'z': 4}");
   expect((await savedProgress(page)).answers["merge-order"].first).toBe(false);
+});
+
+test("after a topic's last exercise, the next lesson comes first", async ({ page }) => {
+  await page.goto("./#practice/truthy-default");
+  await button(page, "Show answer").click();
+  const onward = page.locator(".onward");
+  await expect(onward.getByRole("link", { name: /^Learn next/ })).toHaveCount(0);
+  await onward.getByRole("link", { name: /^Next: / }).click();
+  await button(page, "Show answer").click();
+  await expect(onward.getByRole("link", { name: /^Next: / })).toBeVisible();
+  await onward.getByRole("link", { name: "Learn next: Functions" }).click();
+  await expect(heading(page)).toHaveText(findTopic("functions").title);
 });
 
 test("the practice list filters and shows progress", async ({ page }) => {
@@ -200,16 +300,14 @@ test("a review round repeats a miss at its end", async ({ page }) => {
 async function answerQuestion(page, rightly) {
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("python-lab:test")));
   const { id, version } = saved.questions[saved.position];
-  const { kind, choices, answer, line } = findExercise(id).versions[version];
+  const { kind, choices, line } = findExercise(id).versions[version];
   if (!rightly) return button(page, "I don’t know").click();
   if (kind === "debug")
     await page
       .locator(".line")
       .nth(line - 1)
       .click();
-  else if (choices)
-    await page.locator(".choice", { has: page.getByText(choices[0], { exact: true }) }).click();
-  else await page.getByRole("textbox", { name: "Type the output" }).fill(answer);
+  else await page.locator(".choice", { has: page.getByText(choices[0], { exact: true }) }).click();
   await page.getByRole("button", { name: /^Submit/ }).click();
 }
 
@@ -249,7 +347,7 @@ test("a test can include written code", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("./#test");
   await page.getByRole("combobox", { name: "Topics" }).selectOption("deque");
-  await page.getByLabel("Include writing code").check();
+  await page.getByLabel("Include filling gaps in code").check();
   await page.getByLabel("Questions").selectOption("5");
   await button(page, "Start test").click();
   for (let number = 1; number <= 4; number++) {

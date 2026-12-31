@@ -124,6 +124,12 @@
 .next .rows {
   margin: 8px 0 16px;
 }
+.lesson-end {
+  margin-top: 24px;
+}
+.lesson-end p {
+  margin-bottom: 8px;
+}
 
 @media (max-width: 860px) {
   .learn {
@@ -138,9 +144,27 @@
     border-radius: 10px;
   }
   .topics summary {
-    display: block;
-    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px 10px 14px;
     font-weight: 570;
+  }
+  .topics summary::-webkit-details-marker {
+    display: none;
+  }
+  .topics summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .topics[open] summary::after {
+    margin-top: 4px;
+    transform: rotate(-135deg);
   }
   .topics nav > ul {
     grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));

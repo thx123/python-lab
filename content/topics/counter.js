@@ -18,8 +18,9 @@ export default {
 counts = Counter("banana")
 print(counts)
 print(counts.most_common(2))
-print(counts["z"], counts.total())`,
-      output: "Counter({'a': 3, 'n': 2, 'b': 1})\n[('a', 3), ('n', 2)]\n0 6",
+print(counts["z"])
+print(counts.total())`,
+      output: "Counter({'a': 3, 'n': 2, 'b': 1})\n[('a', 3), ('n', 2)]\n0\n6",
     },
     {
       title: "Add, subtract, compare",
@@ -129,7 +130,7 @@ print(Counter("to be to".split()).most_common(1))`,
     {
       id: "counter-and-or",
       front: "What do `c & d` and `c | d` give for two Counters?",
-      back: "`&` takes the smaller count of each item. `|` takes the larger.",
+      back: "`&` takes the smaller count of each item. `|` takes the larger. Both leave out counts that aren’t above zero.",
     },
     {
       id: "counter-missing",
@@ -164,7 +165,10 @@ print(c - d)`,
 
 c = Counter(a=3, b=1)
 d = Counter(a=1, b=2)
-print(dict(c & d), dict(c | d))`,
+both = dict(c & d)
+either = dict(c | d)
+print(both, either)`,
+          hints: ["Of each item’s two counts, one operator takes the smaller and one the larger."],
           choices: [
             "{'a': 1, 'b': 1} {'a': 3, 'b': 2}",
             "{'a': 3, 'b': 2} {'a': 1, 'b': 1}",
@@ -196,6 +200,7 @@ print(c["z"], len(c))`,
 c = Counter(a=1)
 c["a"] -= 1
 print(c, len(c))`,
+          hints: ["Does a count of 0 remove the item?"],
           choices: [
             "Counter({'a': 0}) 1",
             "Counter() 0",
@@ -248,47 +253,41 @@ def rarest(items):
       kind: "code",
       title: "Compare counts",
       card: "counter-and-or",
-      hints: ["Count both inputs.", "`needed - available` keeps only what is missing."],
       versions: [
         {
+          hints: ["You can compare two counters with an operator."],
           prompt:
-            "Write `can_spell(word, letters)`. It returns `True` if `letters` contains every letter of `word`, as many times as needed.",
-          starter: `from collections import Counter
+            "`can_spell(word, letters)` should return `True` if `letters` has every letter of `word`, as many times as needed.",
+          code: `from collections import Counter
 
 
 def can_spell(word, letters):
-    pass
-
-
-print(can_spell("hello", "hollerr"))`,
-          solution: `from collections import Counter
-
-
-def can_spell(word, letters):
-    return Counter(word) <= Counter(letters)`,
+    needed = Counter(word)
+    available = Counter(letters)
+    return «needed <= available»`,
+          example: `print(can_spell("hello", "hollerr"))`,
           checks: [
             { call: "can_spell('hello', 'hollerr')", want: "True" },
             { call: "can_spell('hello', 'helo')", want: "False" },
+            { call: "can_spell('hello', 'hello')", want: "True" },
             { call: "can_spell('', 'abc')", want: "True" },
           ],
-          why: "`<=` checks that no count on the left is larger. `not (Counter(word) - Counter(letters))` works too.",
+          why: "`<=` checks that no count on the left is larger. `not (needed - available)` works too.",
         },
         {
+          hints: [
+            "Which operator takes one count from the other, and drops what isn’t above zero?",
+          ],
           prompt:
-            "Write `shopping(recipe, pantry)`. Both are dicts of amounts. Return a plain dict of what is still needed, without zeros.",
-          starter: `from collections import Counter
+            "`shopping(recipe, pantry)` should return what is still needed, without zeros. Both are dicts of amounts.",
+          code: `from collections import Counter
 
 
 def shopping(recipe, pantry):
-    pass
-
-
-print(shopping({"egg": 3, "milk": 1}, {"egg": 1, "milk": 2}))`,
-          solution: `from collections import Counter
-
-
-def shopping(recipe, pantry):
-    return dict(Counter(recipe) - Counter(pantry))`,
+    needed = Counter(recipe)
+    available = Counter(pantry)
+    return dict(«needed - available»)`,
+          example: `print(shopping({"egg": 3, "milk": 1}, {"egg": 1, "milk": 2}))`,
           checks: [
             { call: "shopping({'egg': 3, 'milk': 1}, {'egg': 1, 'milk': 2})", want: "{'egg': 2}" },
             { call: "shopping({'egg': 1}, {})", want: "{'egg': 1}" },

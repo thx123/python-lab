@@ -88,7 +88,7 @@ print([n for n in [2, 4, 5] if n % 2])`,
     {
       id: "slice-stop",
       front: "What does `items[1:3]` include?",
-      back: "The items at 1 and 2. A slice leaves out its `stop`, so its length is `stop - start`.",
+      back: "The items at indexes 1 and 2, if they exist. A slice stops before its `stop`, and is shorter if the list ends first.",
     },
     {
       id: "sort-sorted",
@@ -118,6 +118,7 @@ print(x[1:-1])`,
         {
           code: `x = [10, 20, 30, 40, 50]
 print(x[::-2])`,
+          hints: ["With a negative step, which end does the slice start from?"],
           choices: ["[50, 30, 10]", "[40, 20]", "[10, 30, 50]", "[50, 40]"],
           why: "A negative step starts at the end and walks left, two places at a time.",
         },
@@ -126,7 +127,7 @@ print(x[::-2])`,
     {
       id: "type-append",
       kind: "predict",
-      title: "Type what it prints",
+      title: "One item or several?",
       card: "append-extend",
       hints: ["`append` always adds exactly one item. `extend` loops over its argument."],
       versions: [
@@ -135,7 +136,12 @@ print(x[::-2])`,
 x.append([2, 3])
 x.extend([4, 5])
 print(x)`,
-          answer: "[1, [2, 3], 4, 5]",
+          choices: [
+            "[1, [2, 3], 4, 5]",
+            "[1, 2, 3, 4, 5]",
+            "[1, [2, 3], [4, 5]]",
+            "[1, 2, 3, [4, 5]]",
+          ],
           why: "`append` adds the list as one item. `extend` adds its items one by one.",
         },
         {
@@ -143,7 +149,12 @@ print(x)`,
 x.extend("bc")
 x.append("de")
 print(x)`,
-          answer: "['a', 'b', 'c', 'de']",
+          choices: [
+            "['a', 'b', 'c', 'de']",
+            "['a', 'bc', 'de']",
+            "['a', 'b', 'c', 'd', 'e']",
+            "['a', 'bc', 'd', 'e']",
+          ],
           why: 'A string is an iterable of characters, so `extend` adds each one. `append` keeps `"de"` whole.',
         },
       ],
@@ -156,8 +167,7 @@ print(x)`,
       hints: ["What does each method return?"],
       versions: [
         {
-          prompt:
-            "`top([3, 9, 5])` raises `TypeError` instead of returning 9. Which line is wrong?",
+          prompt: "`top([3, 9, 5])` should return 9, but raises `TypeError`. Which line is wrong?",
           code: `def top(scores):
     copy = list(scores)
     ranked = copy.sort()
@@ -187,38 +197,35 @@ print(x)`,
       kind: "code",
       title: "Cut a list into pieces",
       card: "slice-stop",
-      hints: [
-        "`range(0, len(items), size)` gives the start of each piece.",
-        "A slice past the end is simply shorter.",
-      ],
       versions: [
         {
+          hints: [
+            "How far is it from the start of one piece to the start of the next?",
+            "A slice past the end is simply shorter.",
+          ],
           prompt:
-            "Write `chunks(items, size)`. It returns a list of lists with at most `size` items each.",
-          starter: `def chunks(items, size):
-    pass
-
-
-print(chunks([1, 2, 3, 4, 5], 2))`,
-          solution: `def chunks(items, size):
-    return [items[i : i + size] for i in range(0, len(items), size)]`,
+            "`chunks(items, size)` should cut a list into pieces of `size` items. The last piece can be shorter.",
+          code: `def chunks(items, size):
+    pieces = []
+    for start in range(0, len(items), «size»):
+        pieces.append(items[«start : start + size»])
+    return pieces`,
+          example: `print(chunks([1, 2, 3, 4, 5], 2))`,
           checks: [
             { call: "chunks([1, 2, 3, 4, 5], 2)", want: "[[1, 2], [3, 4], [5]]" },
+            { call: "chunks([1, 2, 3, 4], 3)", want: "[[1, 2, 3], [4]]" },
             { call: "chunks([1, 2], 5)", want: "[[1, 2]]" },
             { call: "chunks([], 3)", want: "[]" },
           ],
           why: "Slices never raise an error at the end of a list, so the short last piece needs no special case.",
         },
         {
+          hints: ["Cut the list at `n`. Which piece goes first?"],
           prompt:
-            "Write `rotate(items, n)`. It returns a new list with the first `n` items moved to the end. `n` is at most the length.",
-          starter: `def rotate(items, n):
-    pass
-
-
-print(rotate([1, 2, 3, 4], 1))`,
-          solution: `def rotate(items, n):
-    return items[n:] + items[:n]`,
+            "`rotate(items, n)` should return a new list with the first `n` items moved to the end.",
+          code: `def rotate(items, n):
+    return «items[n:]» + «items[:n]»`,
+          example: `print(rotate([1, 2, 3, 4], 1))`,
           checks: [
             { call: "rotate([1, 2, 3, 4], 1)", want: "[2, 3, 4, 1]" },
             { call: "rotate([1, 2, 3], 0)", want: "[1, 2, 3]" },

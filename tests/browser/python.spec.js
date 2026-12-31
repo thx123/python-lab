@@ -1,4 +1,5 @@
 // Runs real Python, from the same address as the public page.
+import { findExercise } from "../../src/catalog.js";
 import {
   test,
   expect,
@@ -83,6 +84,47 @@ test("an endless loop is stopped, keeps its output and doesn't freeze the page",
   await expect(output(page)).toHaveText("works again", pythonTimeout);
 });
 
+test("async code runs, and prints while it waits", async ({ page }) => {
+  await page.goto("./#playground");
+  await runCode(
+    page,
+    `import asyncio
+
+async def main():
+    async with asyncio.TaskGroup() as group:
+        group.create_task(say("second", 1))
+        group.create_task(say("first", 0.1))
+
+async def say(word, seconds):
+    await asyncio.sleep(seconds)
+    print(word)
+
+asyncio.run(main())`,
+  );
+  await expect(output(page)).toHaveText("first\nsecond", pythonTimeout);
+  await expect(status(page)).toHaveText("Finished.");
+});
+
+test("code that a browser can't run has no Try it", async ({ page }) => {
+  await page.goto("./#learn/threads");
+  const example = page.locator(".example").first();
+  await expect(example).toContainText("Python on your computer");
+  await expect(example.getByRole("button")).toHaveCount(0);
+});
+
+test("tests in a lesson run with pytest, and can be changed", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("./#learn/testing");
+  const example = page.locator(".example").first();
+  await example.getByRole("button", { name: "Try it" }).click();
+  await expect(output(page)).toContainText("2 passed", pythonTimeout);
+  const code = await editor(page).inputValue();
+  await editor(page).fill(code.replace("count * 3", "count + 1"));
+  await button(page, "Run").click();
+  await expect(output(page)).toContainText("assert 1 == 0", pythonTimeout);
+  await expect(output(page)).toContainText("1 failed, 1 passed");
+});
+
 test("Stop ends a program, and Python works afterwards", async ({ page }) => {
   await runCode(page, "print('hi')\nwhile True: pass");
   await expect(output(page)).toHaveText("hi", pythonTimeout);
@@ -144,8 +186,9 @@ test("when Python can't load, quizzes work and running can be tried again", asyn
   await expect(status(page)).toContainText("Python could not load", { timeout: 30_000 });
 
   await page.goto("./#practice/write-flatten");
+  await editor(page).fill(findExercise("write-flatten").versions[0].solution);
   await button(page, "Check answer").click();
-  await expect(page.locator(".feedback")).toContainText("nothing was recorded", {
+  await expect(page.locator(".feedback")).toContainText("Python could not check this", {
     timeout: 30_000,
   });
   await page.goto("./#practice/read-slices");

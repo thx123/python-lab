@@ -34,9 +34,11 @@ print(max(people, key=lambda p: p[1]))`,
       title: "any and all",
       text: "`any` is true if at least one item is true. `all` is true if none are false, so `all([])` is true. Both stop as soon as they know.",
       code: `nums = [2, 4, 5]
-print(any(n > 4 for n in nums), all(n > 4 for n in nums))
-print(any([]), all([]))`,
-      output: "True False\nFalse True",
+print(any(n > 4 for n in nums))
+print(all(n > 4 for n in nums))
+print(any([]))
+print(all([]))`,
+      output: "True\nFalse\nFalse\nTrue",
     },
     {
       title: "Write a generator",
@@ -119,13 +121,17 @@ print(max([]))`,
       versions: [
         {
           code: `evens = (n for n in range(6) if n % 2 == 0)
-print(4 in evens, list(evens))`,
+found = 4 in evens
+rest = list(evens)
+print(found, rest)`,
           choices: ["True []", "True [0, 2, 4]", "True [0, 2]", "False []"],
           why: "`in` reads items until it finds 4. That was the last one, so nothing is left for `list`.",
         },
         {
           code: `nums = map(int, "123")
-print(sum(nums), sum(nums))`,
+first = sum(nums)
+second = sum(nums)
+print(first, second)`,
           choices: ["6 0", "6 6", "6 None", "ValueError"],
           why: "The first `sum` uses up the iterator. The sum of nothing is 0.",
         },
@@ -167,9 +173,9 @@ print([any(row) for row in rows])`,
       kind: "debug",
       title: "The average is wrong",
       card: "iterator-once",
-      hints: ["How many times does the function read its input?"],
       versions: [
         {
+          hints: ["How many times does the function read `numbers`?"],
           prompt:
             "`average(['1', '3'])` should be 2, but it raises `ZeroDivisionError`. Which line is wrong?",
           code: `def average(texts):
@@ -179,11 +185,12 @@ print([any(row) for row in rows])`,
     return total / count`,
           line: 2,
           fix: "    numbers = list(map(int, texts))",
-          otherFixes: { 4: "    count = len(texts)" },
+          otherFixes: { 3: "    total = sum(map(int, texts))", 4: "    count = len(texts)" },
           checks: [{ call: "average(['1', '3'])", want: "2" }],
           why: "`sum` uses up the `map` iterator, so the count is 0. A list can be read twice.",
         },
         {
+          hints: ["What does `reversed` return: a list, or an iterator?"],
           prompt:
             "`last_first(['a', 'b'])` should return `['b', 'a']`, but raises `TypeError`. Which line is wrong?",
           code: `def last_first(items):
@@ -203,35 +210,32 @@ print([any(row) for row in rows])`,
       kind: "code",
       title: "Sort by more than one thing",
       card: "sort-key",
-      hints: ["The key can be a tuple.", "Use a minus sign to put larger numbers first."],
       versions: [
         {
+          hints: ["The key can be a tuple.", "Use a minus sign to put larger numbers first."],
           prompt:
-            "Write `ranking(scores)`. The dict maps names to points. Return the names with most points first, and ties in alphabetical order.",
-          starter: `def ranking(scores):
-    pass
-
-
-print(ranking({"bob": 5, "eve": 9, "ann": 5}))`,
-          solution: `def ranking(scores):
-    return sorted(scores, key=lambda name: (-scores[name], name))`,
+            "`scores` maps names to points. `ranking(scores)` should return the names with the most points first, and ties in alphabetical order.",
+          code: `def ranking(scores):
+    return sorted(scores, key=lambda name: «(-scores[name], name)»)`,
+          example: `print(ranking({"bob": 5, "eve": 9, "ann": 5}))`,
           checks: [
             { call: "ranking({'bob': 5, 'eve': 9, 'ann': 5})", want: "['eve', 'ann', 'bob']" },
+            { call: "ranking({'bob': 5, 'ben': 5})", want: "['ben', 'bob']" },
             { call: "ranking({})", want: "[]" },
           ],
           why: "`reverse=True` would reverse the names too. The minus sign reverses only the points.",
         },
         {
+          hints: [
+            "What is an empty string in an `if`?",
+            "`enumerate` starts at 0 unless you say otherwise.",
+          ],
           prompt:
-            "Write `numbered(lines)`. It returns strings such as `'1. first'`, counting from 1, and skips empty lines without counting them.",
-          starter: `def numbered(lines):
-    pass
-
-
-print(numbered(["first", "", "second"]))`,
-          solution: `def numbered(lines):
-    kept = (line for line in lines if line)
-    return [f"{number}. {line}" for number, line in enumerate(kept, start=1)]`,
+            '`numbered(["first", "", "second"])` should return `["1. first", "2. second"]`. Empty lines don’t count.',
+          code: `def numbered(lines):
+    kept = [line for line in lines if «line»]
+    return [f"{number}. {line}" for number, line in enumerate(«kept, start=1»)]`,
+          example: `print(numbered(["first", "", "second"]))`,
           checks: [
             { call: "numbered(['first', '', 'second'])", want: "['1. first', '2. second']" },
             { call: "numbered(['', ''])", want: "[]" },

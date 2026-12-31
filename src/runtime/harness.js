@@ -4,7 +4,7 @@
 // to send() as it appears, and returns JSON: { error, truncated, checks: [{ passed, got }] }.
 // Each check is { call, want }, or { call, raises } when the call should raise an exception.
 export const harness = String.raw`
-import io, json, linecache, sys, traceback, types
+import asyncio, io, json, linecache, sys, time, traceback, types
 from contextlib import redirect_stderr, redirect_stdout
 
 FILE = "main.py"
@@ -48,6 +48,42 @@ def describe(error):
     except Exception:
         text = type(error).__name__
     return text.strip() if len(text) <= 4000 else "…" + text[-4000:].strip()
+
+
+class WaitingLoop(asyncio.BaseEventLoop):
+    """An event loop that waits by sleeping. Pyodide's own loop can't wait inside a program."""
+
+    def __init__(self):
+        super().__init__()
+        self._selector = self
+
+    def select(self, seconds):
+        if seconds is None:
+            raise RuntimeError("Every task is waiting for something that can never happen.")
+        time.sleep(seconds)
+        return []
+
+    def _process_events(self, events):
+        pass
+
+    def _write_to_self(self):
+        pass
+
+
+def run_async(main, *, debug=None, loop_factory=None):
+    outer = asyncio._get_running_loop()
+    if isinstance(outer, WaitingLoop):
+        main.close()
+        raise RuntimeError("asyncio.run() cannot be called from a running event loop")
+    asyncio._set_running_loop(None)
+    try:
+        with asyncio.Runner(debug=debug, loop_factory=loop_factory or WaitingLoop) as runner:
+            return runner.run(main)
+    finally:
+        asyncio._set_running_loop(outer)
+
+
+asyncio.run = run_async
 
 
 def grade(check, namespace):

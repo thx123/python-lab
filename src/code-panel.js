@@ -1,27 +1,49 @@
 // Code on the page: a listing, an example that turns into an editor, and the editor itself.
 import { $, announce, escapeHtml, highlight } from "./dom.js";
-import { play, restart, stop } from "./icons.js";
+import { cross, play, restart, stop } from "./icons.js";
 import { limits } from "./runtime/config.js";
 import { runPython, stopPython } from "./runtime/python.js";
 
 export const listing = code => `<pre class="listing"><code>${highlight(code)}</code></pre>`;
 
-const languageName = language => (language === "shell" ? "Terminal" : "Python");
+const languageNames = { shell: "Terminal", desktop: "Python on your computer", pytest: "pytest" };
 
-// Shows code with its known output. "Try it" replaces it with an editor and runs it.
-export function mountExample(container, { code, output, error, language }) {
+// What to run for the code in an editor. A pytest example is a file of tests, so pytest runs it.
+const programs = {
+  python: code => code,
+  pytest: code => `import sys, pytest
+from pathlib import Path
+
+Path("test_main.py").write_text(${JSON.stringify(code)}, encoding="utf-8")
+sys.dont_write_bytecode = True  # Or a quick second run could use the old tests.
+sys.modules.pop("test_main", None)
+pytest.main(["-q", "-p", "no:cacheprovider", "test_main.py"])`,
+};
+
+// Shows code with its known output. "Try it" replaces it with an editor and runs it. "Close" there
+// brings the original back.
+export function mountExample(container, example) {
+  const { code, output, error, language } = example;
   const result = [output, error].filter(Boolean).join("\n");
+  const canRun = !language || language in programs;
   container.innerHTML = `
     <div class="panel">
       <div class="panel-head">
-        <span class="mono">${languageName(language)}</span>
-        ${language === "shell" ? "" : `<button class="small" data-try>${play} Try it</button>`}
+        <span class="mono">${languageNames[language] ?? "Python"}</span>
+        ${canRun ? `<button class="small" data-try>${play} Try it</button>` : ""}
       </div>
       ${listing(code)}
       ${result ? `<div class="output"><span class="mono">Prints</span><pre${error ? ' class="bad"' : ""}>${escapeHtml(result)}</pre></div>` : ""}
     </div>`;
   $("[data-try]", container)?.addEventListener("click", () => {
-    const editor = mountEditor(container, { code });
+    const editor = mountEditor(container, {
+      code,
+      language,
+      onClose() {
+        mountExample(container, example);
+        $("[data-try]", container).focus();
+      },
+    });
     editor.focus();
     editor.run();
   });
@@ -40,17 +62,25 @@ const outcomeText = {
 
 let editorCount = 0;
 
-// An editor with Run, Stop and Reset. Options:
+// An editor with Run, Stop and Reset, and Close if there is something to go back to. Options:
 //   code      what Reset code returns to
+//   language  "pytest" to run the code as a file of tests
 //   draft     code to start with instead
 //   onEdit    called with the code after each change
-export function mountEditor(container, { code, draft, onEdit = () => {} }) {
+//   onClose   called by Close, once its program has ended
+export function mountEditor(
+  container,
+  { code, language = "python", draft, onEdit = () => {}, onClose },
+) {
   const keysId = `keys-${++editorCount}`;
   container.innerHTML = `
     <div class="panel editor">
       <div class="panel-head">
-        <span class="mono">Python</span>
-        <button class="small" data-reset>${restart} Reset code</button>
+        <span class="mono">${languageNames[language] ?? "Python"}</span>
+        <div>
+          <button class="small" data-reset>${restart} Reset code</button>
+          ${onClose ? `<button class="small" data-close>${cross} Close</button>` : ""}
+        </div>
       </div>
       <textarea aria-label="Python code" aria-describedby="${keysId}" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"></textarea>
       <div class="panel-actions">
@@ -77,11 +107,15 @@ export function mountEditor(container, { code, draft, onEdit = () => {} }) {
     stopButton.hidden = !busy;
   }
 
+  let lastRun = 0;
+
   // Runs the code, with checks if there are any, and shows what it prints.
   async function run(checks = []) {
+    const thisRun = ++lastRun;
     let text = "";
     let drawing = false;
     const draw = () => {
+      if (thisRun !== lastRun) return;
       drawing = false;
       printed.textContent = text;
     };
@@ -89,7 +123,7 @@ export function mountEditor(container, { code, draft, onEdit = () => {} }) {
     printed.className = "";
     draw();
     setBusy(true);
-    const result = await runPython(area.value, {
+    const result = await runPython(programs[language](area.value), {
       checks,
       onStatus(state) {
         status.textContent =
@@ -102,6 +136,7 @@ export function mountEditor(container, { code, draft, onEdit = () => {} }) {
         drawing = true;
       },
     });
+    if (thisRun !== lastRun) return result; // A check took its place, and shows its own status.
     setBusy(false);
     if (result.truncated) {
       text += `\n… output cut at ${limits.outputCharacters.toLocaleString("en")} characters`;
@@ -130,6 +165,10 @@ export function mountEditor(container, { code, draft, onEdit = () => {} }) {
     onEdit(code);
     announce("Code reset");
     area.focus();
+  });
+  $("[data-close]", container)?.addEventListener("click", () => {
+    if (runButton.disabled) stopPython(); // Only its own program, not one in another editor.
+    onClose();
   });
   area.addEventListener("input", () => {
     fitToCode(area);

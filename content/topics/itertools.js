@@ -4,7 +4,7 @@ export default {
   group: "data",
   title: "How do you combine iterators?",
   intro:
-    "`itertools` has building blocks for loops: join inputs, take a part, pair neighbors, group runs and list combinations.\n\nThey are lazy, so they work on huge or endless inputs. Wrap one in `list` to see its items, but never an endless one.",
+    "`itertools` has building blocks for loops: join inputs, take a part, pair neighbors, group runs and list combinations.\n\nThey are lazy, so most work on huge or endless inputs. The exceptions are `product`, `permutations` and `combinations`, which read their whole input first. Wrap a result in `list` to see its items, but never an endless one.",
   docs: { label: "itertools", url: "https://docs.python.org/3/library/itertools.html" },
   ideas: [
     {
@@ -27,15 +27,16 @@ print(list(batched("abcde", 2)))`,
     },
     {
       title: "Group runs",
-      text: "`groupby` groups items that are next to each other. Sort by the same key first to collect all that match.",
+      text: "`groupby` groups items that are next to each other, so the last `a` below gets a group of its own. Sort by the same key first to collect all that match.",
       code: `from itertools import groupby
 
-print([(key, len(list(run))) for key, run in groupby("aabba")])
+for letter, run in groupby("aabba"):
+    print(letter, list(run))
 
 words = sorted(["cat", "a", "dog"], key=len)
 for size, group in groupby(words, key=len):
     print(size, list(group))`,
-      output: "[('a', 2), ('b', 2), ('a', 1)]\n1 ['a']\n3 ['cat', 'dog']",
+      output: "a ['a', 'a']\nb ['b', 'b']\na ['a']\n1 ['a']\n3 ['cat', 'dog']",
     },
     {
       title: "Every combination",
@@ -79,8 +80,14 @@ rest = list(source)`,
       text: "`groupby` starts a new group whenever the key changes. If you put the result in a dict, later groups replace earlier ones.",
       code: `from itertools import groupby
 
-print({key: len(list(run)) for key, run in groupby("aabba")})
-print({key: len(list(run)) for key, run in groupby(sorted("aabba"))})`,
+def count_letters(text):
+    counts = {}
+    for letter, run in groupby(text):
+        counts[letter] = len(list(run))
+    return counts
+
+print(count_letters("aabba"))
+print(count_letters(sorted("aabba")))`,
       output: "{'a': 1, 'b': 2}\n{'a': 3, 'b': 2}",
     },
     {
@@ -127,7 +134,10 @@ print([list(group) for key, group in groupby("aab")])`,
         {
           code: `from itertools import groupby
 
-print([key for key, run in groupby([1, 1, 2, 1])])`,
+keys = []
+for key, run in groupby([1, 1, 2, 1]):
+    keys.append(key)
+print(keys)`,
           choices: ["[1, 2, 1]", "[1, 2]", "[1, 1, 2, 1]", "[2, 1]"],
           why: "The last 1 isn’t next to the others, so it starts another group.",
         },
@@ -135,7 +145,10 @@ print([key for key, run in groupby([1, 1, 2, 1])])`,
           code: `from itertools import groupby
 
 nums = [1, 3, 4, 6, 7]
-print([(odd, len(list(run))) for odd, run in groupby(nums, key=lambda n: n % 2)])`,
+runs = []
+for odd, run in groupby(nums, key=lambda n: n % 2):
+    runs.append((odd, len(list(run))))
+print(runs)`,
           choices: [
             "[(1, 2), (0, 2), (1, 1)]",
             "[(1, 3), (0, 2)]",
@@ -180,16 +193,17 @@ print([(odd, len(list(run))) for odd, run in groupby(nums, key=lambda n: n % 2)]
       kind: "debug",
       title: "Lost items",
       card: "pairwise-batched",
-      hints: ["What does the tool do with the end of the input?"],
       versions: [
         {
+          hints: ["Which two neighbors are never compared?"],
           prompt: "`rises([1, 2, 3, 4])` should count 3 rises, but returns 2. Which line is wrong?",
           code: `import itertools
 
 def rises(numbers):
     count = 0
     for a, b in itertools.batched(numbers, 2):
-        count += b > a
+        if b > a:
+            count += 1
     return count`,
           line: 5,
           fix: "    for a, b in itertools.pairwise(numbers):",
@@ -198,7 +212,8 @@ def rises(numbers):
         },
         {
           prompt:
-            "`tally('aba')` should return `{'a': 2, 'b': 1}`, but the count of `a` is 1. Which line is wrong?",
+            "`tally('aba')` should return `{'a': 2, 'b': 1}`, but returns `{'a': 1, 'b': 1}`. Which line is wrong?",
+          hints: ["Are the two `a`s next to each other?"],
           code: `from itertools import groupby
 
 def tally(text):
@@ -218,27 +233,20 @@ def tally(text):
       kind: "code",
       title: "Compress and pair",
       card: "groupby-sort",
-      hints: [
-        "Is this about runs, or about neighbors?",
-        "`groupby` finds runs, and `pairwise` finds neighbors.",
-      ],
       versions: [
         {
+          hints: ["`run` is an iterator, and an iterator has no length."],
           prompt:
-            "Write `encode(text)`. It returns a list of pairs with each letter and the length of its run, so `'aab'` gives `[('a', 2), ('b', 1)]`.",
-          starter: `from itertools import groupby
+            '`encode("aab")` should return `[("a", 2), ("b", 1)]`: each letter with the length of its run.',
+          code: `from itertools import groupby
 
 
 def encode(text):
-    pass
-
-
-print(encode("aabccc"))`,
-          solution: `from itertools import groupby
-
-
-def encode(text):
-    return [(letter, len(list(run))) for letter, run in groupby(text)]`,
+    pairs = []
+    for letter, run in groupby(text):
+        pairs.append((letter, «len(list(run))»))
+    return pairs`,
+          example: `print(encode("aabccc"))`,
           checks: [
             { call: "encode('aabccc')", want: "[('a', 2), ('b', 1), ('c', 3)]" },
             { call: "encode('aba')", want: "[('a', 1), ('b', 1), ('a', 1)]" },
@@ -247,24 +255,21 @@ def encode(text):
           why: "Here you want runs, so there is no sorting. A group has no length, so turn it into a list first.",
         },
         {
-          prompt:
-            "Write `is_sorted(items)`. It returns `True` if no item is larger than the next one.",
-          starter: `from itertools import pairwise
+          hints: [
+            "Must one pair be in order, or every pair?",
+            "Which tool gives each item with the next one?",
+          ],
+          prompt: "`is_sorted(items)` should return `True` if no item is larger than the next one.",
+          code: `from itertools import pairwise
 
 
 def is_sorted(items):
-    pass
-
-
-print(is_sorted([1, 2, 2, 5]))`,
-          solution: `from itertools import pairwise
-
-
-def is_sorted(items):
-    return all(a <= b for a, b in pairwise(items))`,
+    return «all»(a <= b for a, b in «pairwise(items)»)`,
+          example: `print(is_sorted([1, 2, 2, 5]))`,
           checks: [
             { call: "is_sorted([1, 2, 2, 5])", want: "True" },
-            { call: "is_sorted([3, 1])", want: "False" },
+            { call: "is_sorted([1, 3, 2])", want: "False" },
+            { call: "is_sorted([2, 1])", want: "False" },
             { call: "is_sorted([])", want: "True" },
             { call: "is_sorted([7])", want: "True" },
           ],
