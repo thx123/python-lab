@@ -1,6 +1,7 @@
 // Starts the page, and shows the view that the address names.
 import { cards, exercises, topics } from "./catalog.js";
 import { $, $$, count } from "./dom.js";
+import { clearFeedback, consumeSignIn, updateCommentsTheme } from "./feedback.js";
 import { startGuide } from "./guide.js";
 import { readLink } from "./links.js";
 import { readProgress, resetProgress } from "./progress.js";
@@ -30,8 +31,9 @@ const titles = {
 };
 
 // Draws the view into a new element, so that nothing left over from the last view can change it.
-function show() {
+function show(openComments = false) {
   stopPython();
+  clearFeedback();
   const link = readLink();
   const name = link.topic?.label ?? link.exercise?.title ?? titles[link.view];
   document.title = `${name} | Python Lab`;
@@ -41,7 +43,7 @@ function show() {
   });
   const root = document.createElement("div");
   $("#view").replaceChildren(root);
-  const part = views[link.view](root, link, showDueCount);
+  const part = views[link.view](root, link, showDueCount, openComments);
   showDueCount();
   return { root, part };
 }
@@ -118,7 +120,10 @@ const numbers = [
 ];
 $(".tally").innerHTML = numbers.map(([n, noun]) => `<span><b>${n}</b> ${noun}</span>`).join("");
 
-startTheme();
+startTheme(updateCommentsTheme);
 startGuide();
-const { part } = show();
+const openComments = consumeSignIn({ enabled: location.pathname !== "/python/" });
+const { part } = show(openComments);
 part?.scrollIntoView();
+// The comments are far down the page, and not every browser scrolls to them.
+if (openComments) $(".topic-feedback")?.scrollIntoView();

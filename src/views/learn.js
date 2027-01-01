@@ -2,6 +2,7 @@
 import { exercises, groups, plainId, topics } from "../catalog.js";
 import { mountExample } from "../code-panel.js";
 import { $, $$, escapeHtml, highlight, inline, paragraphs } from "../dom.js";
+import { mountFeedback } from "../feedback.js";
 import { arrowLeft, arrowRight, externalIcon } from "../icons.js";
 import { learnLink, practiceLink } from "../links.js";
 import { answerStatus, readProgress, tally } from "../progress.js";
@@ -16,7 +17,7 @@ function foldTopics() {
   if (list) list.open = !phone.matches;
 }
 
-export function renderLearn(root, { topic, part }) {
+export function renderLearn(root, { topic, part }, _, openComments = false) {
   const { answers } = readProgress();
   root.innerHTML = `
     <div class="learn" data-tone="${topic.tone}">
@@ -26,6 +27,15 @@ export function renderLearn(root, { topic, part }) {
   const parts = [...topic.ideas, ...topic.pitfalls];
   $$(".example", root).forEach((container, index) => mountExample(container, parts[index]));
   mountTrace($(".trace", root), topic.trace);
+  if (location.pathname !== "/python/") {
+    const hash = `learn/${topic.id}`;
+    mountFeedback($(".lesson", root), {
+      title: topic.label,
+      hash,
+      term: hash,
+      autoOpen: openComments,
+    });
+  }
   foldTopics();
   return part && document.getElementById(`part-${part}`);
 }

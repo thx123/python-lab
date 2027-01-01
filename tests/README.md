@@ -4,6 +4,7 @@
 * `wrong-fills.js`: wrong ways to fill the gaps of each exercise. `content.test.js` makes sure that none of them passes.
 * `logic.test.js`: review dates, first tries, scores and the choice of test questions.
 * `sessions.test.js`: the rules for review rounds and tests.
+* `feedback.test.js`: issue links, giscus settings and theme mapping.
 * `private.test.js`: looks for personal details and keys, because this repo is public.
 * `browser/`: uses the page like a visitor, in Chrome, Firefox and Safari's engine. `python.spec.js` downloads the real Pyodide, so it needs a network connection. `fixture.js` fails any test in which the page reports a script error.
 

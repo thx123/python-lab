@@ -1,0 +1,66 @@
+/* Quiet feedback row and on-demand comments at the end of a topic. */
+.topic-feedback {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.topic-feedback-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.topic-feedback-comments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.topic-feedback-note {
+  font-size: 13px;
+  color: var(--faint);
+}
+.topic-feedback-fix {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--faint);
+}
+.topic-feedback-fix:hover {
+  color: var(--ink);
+}
+.topic-feedback-status {
+  font-size: 13px;
+  color: var(--faint);
+}
+.topic-feedback-status:not(:empty) {
+  margin-top: 10px;
+}
+.topic-feedback-error {
+  color: var(--red);
+}
+.topic-feedback-thread {
+  margin-top: 14px;
+  min-width: 0;
+}
+.topic-feedback-thread:focus {
+  outline: 0;
+}
+.topic-feedback-thread .giscus,
+.topic-feedback-thread .giscus-frame {
+  width: 100%;
+  max-width: 100%;
+}
+.topic-feedback-thread .giscus-frame {
+  border: 0;
+  color-scheme: light dark;
+}
+
+@media (pointer: coarse) {
+  .topic-feedback-fix {
+    min-height: 40px;
+  }
+}

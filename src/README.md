@@ -12,6 +12,7 @@ Plain JavaScript modules, with no build step. Start with `main.js`.
 * `storage.js`: safe access to the browser's storage.
 * `catalog.js`: finds topics, cards and exercises by id.
 * `search.js`, `theme.js`, `guide.js`: the search box, the color theme and the "New here?" guide.
+* `feedback.js`, `feedback-config.js`: the "Suggest a fix" link and on-demand "Like or comment" widget (giscus).
 * `dom.js`, `icons.js`: small shared helpers.
 
 ## Session boundaries

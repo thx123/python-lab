@@ -10,3 +10,4 @@ One stylesheet for each part of the page. `index.html` loads them in this order.
 * `learn.css`: the list of topics, lessons and traces.
 * `exercises.css`: questions, feedback and scores.
 * `review.css`: review cards, and lists that open.
+* `feedback.css`: the "Suggest a fix" and "Like or comment" row at the end of a topic.
