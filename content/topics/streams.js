@@ -54,7 +54,7 @@ asyncio.run(main())`,
     },
     {
       title: "Talk over a websocket",
-      text: "HTTP answers a request. A websocket stays open, and both sides can send at any time. It keeps messages whole, and the `async for` ends when the connection closes normally. This needs a server, and the `websockets` package.",
+      text: "* **HTTP** :: answers a request\n* **websocket** :: stays open, and both sides can send at any time. It keeps messages whole.\n\nThe `async for` ends when the connection closes normally. This needs a server, and the `websockets` package.",
       language: "desktop",
       needs: "websockets",
       code: `import asyncio
@@ -76,7 +76,7 @@ asyncio.run(main())`,
     },
     {
       title: "Connect again, more slowly each time",
-      text: "Connections break. Wait longer after each failure, so that you don’t flood a server that is struggling. In real code, also add a random bit to each wait, so that clients don’t all return at once.",
+      text: "Connections break. Wait longer after each failure, so that you don’t flood a server that is struggling. In real code, also add [[a random bit | So that clients don’t all return at once.]] to each wait.",
       code: `import asyncio
 
 tries = 0

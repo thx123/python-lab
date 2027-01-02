@@ -4,7 +4,7 @@ export default {
   group: "programs",
   title: "How do data and behavior live together?",
   intro:
-    "A class makes objects that hold data and have methods. `self` is the object that the method was called on.\n\nMethods with double underscores connect your class to the rest of Python: `__repr__` to `print`, `__eq__` to `==`, and `__len__` to `len`.",
+    "A class makes objects that hold data and have methods. `self` is the object that the method was called on.\n\nMethods with double underscores connect your class to the rest of Python:\n\n* `__repr__` :: lets `print` show it\n* `__eq__` :: lets `==` compare it\n* `__len__` :: lets `len` measure it",
   docs: {
     label: "Python tutorial: classes",
     url: "https://docs.python.org/3/tutorial/classes.html",
@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Data, methods and properties",
-      text: "`__init__` sets up each object. `@property` lets callers read a computed value without parentheses. A leading underscore means “internal, please leave alone”.",
+      text: "* `__init__` :: sets up each object\n* `@property` :: lets callers read a computed value without parentheses\n* `_balance` :: starts with an underscore, which means “internal, please leave alone”",
       code: `class Account:
     def __init__(self, balance=0):
         self._balance = balance
@@ -31,7 +31,7 @@ print(account.balance)`,
     },
     {
       title: "Class methods and static methods",
-      text: "A class method receives the class, which suits another way to create an object. A static method receives neither, so it is just a function kept in the class.",
+      text: "* `@classmethod` :: receives the class as `cls`, which suits another way to create an object\n* `@staticmethod` :: receives neither class nor object, so it is just a function kept in the class",
       code: `class Temperature:
     def __init__(self, celsius):
         self.celsius = celsius
@@ -50,7 +50,7 @@ print(Temperature.to_fahrenheit(100))`,
     },
     {
       title: "How an object prints",
-      text: "`__repr__` is for developers, and shows up in lists and errors. `__str__` is for users. `print` uses `__str__`, and falls back to `__repr__`.",
+      text: "* `__repr__` :: is for developers, and shows up in lists and errors\n* `__str__` :: is for users. `print` uses it, and falls back to `__repr__`.",
       code: `class Money:
     def __init__(self, amount):
         self.amount = amount
@@ -128,7 +128,7 @@ print(blue.members)`,
     },
     {
       title: "Defining equality removes the hash",
-      text: "Without `__eq__`, objects are equal only to themselves. Once you define it, objects can’t go in a set until you also define `__hash__`. `return hash(self.name)` is enough here, because equal objects need equal hashes. But don’t change the name while the object is in a set. A frozen dataclass gives you both.",
+      text: "Without `__eq__`, objects are equal only to themselves. Once you define it, objects can’t go in a set until you also define `__hash__`.\n\nHere `return hash(self.name)` is enough, because equal objects need equal hashes. But don’t change the name while the object is in a set. A frozen dataclass gives you both methods.",
       code: `class Tag:
     def __init__(self, name):
         self.name = name

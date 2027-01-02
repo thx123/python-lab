@@ -4,7 +4,7 @@ export default {
   group: "containers",
   title: "Which items are in both?",
   intro:
-    "A set holds unique items and answers `x in items` quickly. It has no order.\n\nItems must be hashable: strings, numbers and tuples of those work, while lists, dicts and other sets don’t.",
+    "A set holds unique items and answers `x in items` quickly. It has no order. Its items must be hashable.\n\n* **hashable** :: strings, numbers and tuples of those\n* **not hashable** :: lists, dicts and other sets",
   docs: {
     label: "Python tutorial: sets",
     url: "https://docs.python.org/3/tutorial/datastructures.html#sets",
@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Combine two sets",
-      text: "`|` is union, `&` is intersection, `-` is difference and `^` keeps items in exactly one set. The methods `union`, `intersection`, `difference` and `symmetric_difference` do the same and accept any iterable.",
+      text: "* `a | b` :: union: in either one\n* `a & b` :: intersection: in both\n* `a - b` :: difference: in `a` but not in `b`\n* `a ^ b` :: symmetric difference: in exactly one\n\nEach also has [[a method | `union`, `intersection`, `difference` and `symmetric_difference`.]], such as `a.union([9])`, which accepts any iterable.",
       code: `a = {1, 2, 3}
 b = {3, 4}
 print(a | b)
@@ -31,7 +31,7 @@ print(sorted(letters))`,
     },
     {
       title: "Loop over unique items in order",
-      text: "`sorted(set(items))` is the usual way. Without `sorted`, the order of strings can change from one run to the next. To keep the original order instead, use `dict.fromkeys`.\n\nA `key` can also give a tuple, which is compared from left to right. With `key=lambda x: (len(x), x)`, the length counts first, and names of the same length are in alphabetical order.",
+      text: "* `sorted(set(fruit))` :: the usual way. Without `sorted`, the order of strings can change from one run to the next.\n* `dict.fromkeys(fruit)` :: keeps the original order instead\n\nA `key` can also give a tuple, which is compared from left to right. With `key=lambda x: (len(x), x)`, the length counts first, and names of the same length are in alphabetical order.",
       code: `fruit = ["pear", "fig", "pear", "apple"]
 print(sorted(set(fruit)))
 print(sorted(set(fruit), key=lambda x: (len(x), x)))
@@ -62,7 +62,7 @@ for n in [4, 7, 4, 7]:
   pitfalls: [
     {
       title: "Empty braces make a dict",
-      text: "Use `set()` for an empty set.",
+      text: "* `{}` :: an empty dict\n* `set()` :: an empty set",
       code: `print(type({}))
 print(type(set()))`,
       output: "<class 'dict'>\n<class 'set'>",

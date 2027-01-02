@@ -9,7 +9,7 @@ export default {
   ideas: [
     {
       title: "Paths and text files",
-      text: "`Path` joins folders with `/` and reads or writes a whole small file in one call. For a large file, loop over the lines of `open`, which reads one at a time. Always name the encoding.",
+      text: '* `folder / "todo.txt"` :: joins a folder and a name\n* `file.write_text("tea", encoding="utf-8")` :: writes a whole small file in one call, and `read_text` reads one\n* `file.open(encoding="utf-8")` :: for a large file. Loop over it to read one line at a time.\n\nAlways name the encoding.',
       code: `from pathlib import Path
 
 folder = Path("notes")
@@ -26,7 +26,7 @@ print(file.exists())`,
     },
     {
       title: "JSON to Python and back",
-      text: "`loads` reads a string and `dumps` writes one. `load` and `dump` use an open file. `null` becomes `None`. Text that isn’t valid JSON raises `json.JSONDecodeError`. For types that JSON doesn’t have, pass `default` to convert them.",
+      text: "* `json.loads(text)`, `json.dumps(value)` :: read and write a string\n* `json.load(file)`, `json.dump(value, file)` :: read and write an open file\n\n`null` becomes `None`. Text that isn’t valid JSON raises `json.JSONDecodeError`. For types that JSON doesn’t have, pass `default` to convert them.",
       code: `import json
 from datetime import date
 
@@ -38,7 +38,7 @@ print(json.dumps({"day": date(2026, 1, 5)}, default=str))`,
     },
     {
       title: "Read a table",
-      text: "`DictReader` gives a dict for each row, and handles quotes and commas that `split` would get wrong. Every value is a string. `io.StringIO` makes a string behave like an open file, so this example needs no real one.",
+      text: "`DictReader` gives a dict for each row, and handles quotes and commas that `split` would get wrong. Every value is a string.\n\nHere [[`io.StringIO` | It makes a string behave like an open file.]] stands in for a real file.",
       code: `import csv, io
 
 table = io.StringIO('item,price\\n"tea, green",3\\ncake,5\\n')
@@ -49,7 +49,7 @@ print(sum(int(row["price"]) for row in rows))`,
     },
     {
       title: "Dates with a zone",
-      text: "Keep times in UTC and convert them only to show them. Subtracting two gives a `timedelta`. `isoformat` and `fromisoformat` convert to text and back.",
+      text: "Keep times in UTC and convert them only to show them.\n\n* `end - start` :: gives a `timedelta`\n* `end.isoformat()` :: converts a time to text\n* `datetime.fromisoformat(text)` :: converts it back",
       code: `from datetime import datetime, timedelta, timezone
 
 start = datetime(2026, 1, 31, 23, 0, tzinfo=timezone.utc)
@@ -101,7 +101,7 @@ print(plain < aware)`,
     },
     {
       title: "Opening with w erases the file",
-      text: '`"w"` empties the file at once, before you write. Use `"a"` to add to the end, or `"x"` to fail if the file exists.',
+      text: '* `"w"` :: empties the file at once, before you write\n* `"a"` :: adds to the end\n* `"x"` :: fails if the file exists',
       code: `from pathlib import Path
 
 log = Path("log.txt")

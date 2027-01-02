@@ -24,7 +24,7 @@ print(dict(groups))`,
     },
     {
       title: "Count or collect",
-      text: "`int()` returns 0, which makes a counter. `set()` collects unique items.",
+      text: "* `defaultdict(int)` :: starts at 0, which makes a counter\n* `defaultdict(set)` :: starts with an empty set, which collects unique items",
       code: `from collections import defaultdict
 
 counts = defaultdict(int)
@@ -35,7 +35,7 @@ print(dict(counts))`,
     },
     {
       title: "Indexing creates, get doesn’t",
-      text: "`d[key]` stores the new value and returns it. `d.get(key)` returns `None` and leaves the dict alone.",
+      text: '* `d["a"]` :: stores the new value and returns it\n* `d.get("a")` :: returns `None` and leaves the dict alone',
       code: `from collections import defaultdict
 
 d = defaultdict(list)

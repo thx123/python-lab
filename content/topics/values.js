@@ -4,12 +4,12 @@ export default {
   group: "basics",
   title: "What does a Python name hold?",
   intro:
-    "A name refers to an object. Assignment points a name at an object and never copies it.\n\nSome objects, such as lists, dicts and sets, can change. Others, such as numbers, strings and tuples, can’t. Together, these two facts explain most surprising bugs.",
+    "A name refers to an object. Assignment points a name at an object and never copies it.\n\n* **can change** :: lists, dicts and sets\n* **can’t change** :: numbers, strings and tuples\n\nTogether, these two facts explain most surprising bugs.",
   docs: { label: "Python data model", url: "https://docs.python.org/3/reference/datamodel.html" },
   ideas: [
     {
       title: "Two names, one list",
-      text: "`b = a` gives the same list a second name. A change through either name is visible through both. Use `a.copy()` or `a[:]` for a new list.",
+      text: "* `b = a` :: gives the same list a second name. A change through either name is visible through both.\n* `c = a.copy()` :: makes a new list. [[So does a slice | `a[:]` copies the whole list too.]].",
       code: `a = [1, 2]
 b = a
 c = a.copy()
@@ -20,7 +20,7 @@ print(c)`,
     },
     {
       title: "Add in place, or make a new list",
-      text: "For a list, `b += [3]` adds to the list that `b` names, so `a` changes too. `b = b + [4]` builds a new list and moves `b` to it, so `a` stays as it was.",
+      text: "For a list, these two aren’t the same.\n\n* `b += [3]` :: adds to the list that `b` names, so `a` changes too\n* `b = b + [4]` :: builds a new list and moves `b` to it, so `a` stays as it was",
       code: `a = [1, 2]
 b = a
 b += [3]
@@ -33,7 +33,7 @@ print(b)`,
     },
     {
       title: "Equal or identical",
-      text: "`==` asks whether two values are equal. `is` asks whether they are the same object. Use `is` for `None`, and `==` for almost everything else.",
+      text: "* `a == b` :: are the two values equal? Use it for almost everything.\n* `a is b` :: are they the same object? Use it for `None`.",
       code: `a = [1, 2]
 b = [1, 2]
 print(a == b)
@@ -45,7 +45,7 @@ print(result is None)`,
     },
     {
       title: "Empty means false",
-      text: 'In an `if`, these count as false: `None`, `False`, zero, and empty containers and strings. Everything else is true by default, including the string `"0"`.\n\n`x or y` gives `x` if it counts as true, and `y` otherwise. `x and y` gives `x` if it counts as false, and `y` otherwise. Both stop as soon as the answer is clear, so with an empty list, `items[0]` is never read here.',
+      text: 'In an `if`, these count as false: `None`, `False`, zero, and empty containers and strings. Everything else is true by default, even [[the string `"0"` | It holds one character, so it isn’t empty.]].\n\n* `x or y` :: `x` if it counts as true, and `y` otherwise\n* `x and y` :: `x` if it counts as false, and `y` otherwise\n\nBoth stop as soon as the answer is clear. So with an empty list, `items[0]` is never read here.',
       code: `for value in [0, "", [], None, "0", [0]]:
     print(repr(value), bool(value))
 
@@ -60,7 +60,7 @@ print(items and items[0])`,
     },
     {
       title: "Divide and keep the remainder",
-      text: "For whole numbers, `//` divides and rounds down, `%` gives what is left over, and `divmod` gives both. Down means toward the smaller number, so `-17 // 5` is `-4`, not `-3`. With a positive number on the right, `%` is never negative.",
+      text: "* `17 // 5` :: divides and rounds down\n* `17 % 5` :: gives what is left over\n* `divmod(17, 5)` :: gives both\n\nDown means toward the smaller number, so `-17 // 5` is `-4`, not `-3`. With a positive number on the right, `%` is never negative.",
       code: `print(17 // 5)
 print(17 % 5)
 print(divmod(17, 5))
@@ -91,7 +91,7 @@ b.append(4)`,
   pitfalls: [
     {
       title: "Multiplying a nested list",
-      text: "`[[0] * 2] * 3` repeats one inner list three times. Make a new row on each pass of a loop instead. You will also see this loop on one line, as `[[0] * 2 for _ in range(3)]`.",
+      text: "Each row must be a list of its own.\n\n* `[[0] * 2] * 3` :: repeats one inner list three times\n* `[[0] * 2 for _ in range(3)]` :: makes three lists, like the loop below",
       code: `grid = [[0] * 2] * 3
 grid[0][0] = 9
 print(grid)
@@ -105,7 +105,7 @@ print(grid)`,
     },
     {
       title: "A shallow copy shares what is inside",
-      text: "`copy()` makes a new outer list with the same inner objects. `copy.deepcopy` copies every level.",
+      text: "* `a.copy()` :: makes a new outer list with the same inner objects\n* `copy.deepcopy(a)` :: copies every level",
       code: `import copy
 
 a = [[1], [2]]

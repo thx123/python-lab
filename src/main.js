@@ -9,6 +9,7 @@ import { stopPython } from "./runtime/python.js";
 import { statusOf, today } from "./schedule.js";
 import { renderSearch, searchBox } from "./search.js";
 import { startTheme } from "./theme.js";
+import { startTips } from "./tips.js";
 import { renderLearn } from "./views/learn.js";
 import { renderPlayground } from "./views/playground.js";
 import { renderPractice } from "./views/practice.js";
@@ -121,6 +122,7 @@ const numbers = [
 $(".tally").innerHTML = numbers.map(([n, noun]) => `<span><b>${n}</b> ${noun}</span>`).join("");
 
 startTheme(updateCommentsTheme);
+startTips();
 startGuide();
 const openComments = consumeSignIn({ enabled: location.pathname !== "/python/" });
 const { part } = show(openComments);

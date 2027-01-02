@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import { exercises, fixFor } from "../src/catalog.js";
-import { highlight, inline } from "../src/dom.js";
+import { highlight } from "../src/dom.js";
 import {
   readProgress,
   recordAnswer,
@@ -14,6 +14,7 @@ import {
 } from "../src/progress.js";
 import { chooseQuestions, retryQuestions, score, shuffle } from "../src/quiz.js";
 import { nextState, reviewQueue, statusOf, today } from "../src/schedule.js";
+import { inline, paragraphs, plain } from "../src/text.js";
 
 beforeEach(resetProgress);
 
@@ -156,4 +157,55 @@ test("code is escaped when it is highlighted", () => {
     highlight('if x < "#a": # <no>'),
     "<em>if</em> x &#60; <strong>&#34;#a&#34;</strong>: <i># &#60;no&#62;</i>",
   );
+});
+
+test("code spans keep their marks, and bold works around them", () => {
+  assert.equal(inline("`a | [[b]] **c**`"), "<code>a | [[b]] **c**</code>");
+  assert.equal(inline("**all `x**2`**"), "<strong>all <code>x**2</code></strong>");
+  assert.equal(inline("x**2 and y**2"), "x**2 and y**2");
+  assert.equal(inline("[[no bar]] & <i>"), "[[no bar]] &#38; &#60;i&#62;");
+});
+
+test("a tip is a button with a hidden box that describes it", () => {
+  const html = inline("An [[empty `{}` | **Use** `set()` or `a | b` <now>]].");
+  const [, id] = html.match(/aria-describedby="(tip-\d+)"/);
+  assert.equal(
+    html,
+    `An <span class="tip"><button type="button" class="tip-btn" aria-expanded="false" aria-describedby="${id}">empty <code>{}</code></button><span class="tip-box" id="${id}" role="tooltip" hidden><strong>Use</strong> <code>set()</code> or <code>a | b</code> &#60;now&#62;</span></span>.`,
+  );
+  assert.ok(!inline("[[a | b]]").includes(`id="${id}"`), "two tips share an id");
+  // The first ]] outside code closes it.
+  assert.match(
+    inline("[see [[a | `b[[0]]`]]]"),
+    /hidden><code>b\[\[0\]\]<\/code><\/span><\/span>\]$/,
+  );
+});
+
+test("blocks become paragraphs, bullet lists and pairs", () => {
+  assert.equal(paragraphs("one\n\ntwo"), "<p>one</p><p>two</p>");
+  assert.equal(
+    paragraphs("* **a**\n* `b :: c`d"),
+    '<ul class="points"><li><strong>a</strong></li><li><code>b :: c</code>d</li></ul>',
+  );
+  assert.equal(
+    paragraphs("* `k` :: v :: w\n* x :: y"),
+    '<ul class="pairs"><li><span class="pair-key"><code>k</code></span><span class="pair-val">v :: w</span></li><li><span class="pair-key">x</span><span class="pair-val">y</span></li></ul>',
+  );
+  assert.equal(paragraphs("* a\nb"), "<p>* a\nb</p>");
+  // Only a separator outside code and tips counts.
+  assert.equal(paragraphs("* `a :: b`"), '<ul class="points"><li><code>a :: b</code></li></ul>');
+  assert.match(paragraphs("* [[a | b :: c]]\n* **d :: e**"), /^<ul class="points">/);
+  assert.match(
+    paragraphs("* `xs[1 :: 2]` :: every second"),
+    /<code>xs\[1 :: 2\]<\/code><\/span><span class="pair-val">every second</,
+  );
+});
+
+test("plain text drops the marks and keeps the words", () => {
+  assert.equal(
+    plain("* `[x]` :: a **list**, [[not a `tuple` | use `tuple(x)`]]"),
+    "[x]: a list, not a tuple (use tuple(x))",
+  );
+  assert.equal(plain("x**2 + y**2, f(**a), {**b, **c}"), "x**2 + y**2, f(**a), {**b, **c}");
+  assert.equal(plain("Use `xs[1 :: 2]` or `* a`"), "Use xs[1 :: 2] or * a");
 });

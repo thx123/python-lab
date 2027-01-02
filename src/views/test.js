@@ -1,6 +1,6 @@
 // Test: a mixed quiz without hints or feedback until the end, with a score for each topic.
 import { exercises, findExercise, findTopic, kindLabels, topics } from "../catalog.js";
-import { $, escapeHtml, inline } from "../dom.js";
+import { $, escapeHtml } from "../dom.js";
 import { arrowRight, check, cross } from "../icons.js";
 import { learnLink } from "../links.js";
 import {
@@ -19,6 +19,7 @@ import { recall, remember } from "../storage.js";
 // The current test is saved after each answer, so that a reload doesn't lose it:
 // { at, questions, position, retryOf }. A retry has the time of its test in retryOf.
 import { restoreTest } from "../test-session.js";
+import { inline } from "../text.js";
 const readTest = () => restoreTest(recall("test"), id => findExercise(id)?.versions.length ?? 0);
 const saveTest = test => remember("test", test && JSON.stringify(test));
 

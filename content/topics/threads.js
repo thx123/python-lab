@@ -4,7 +4,7 @@ export default {
   group: "concurrency",
   title: "Which kind of concurrency fits?",
   intro:
-    "Use `asyncio` for many waits with libraries that support it, threads for waits in ordinary blocking code, and processes for heavy calculation.\n\nThe reason is the GIL. In the usual build of Python, only one thread at a time runs Python code. A thread that waits for a network or a disk lets the others go on.\n\nA browser can’t start threads, so run the examples here on your computer.",
+    "It depends on what your program spends its time on.\n\n* `asyncio` :: for many waits, with libraries that support it\n* **threads** :: for waits in ordinary blocking code\n* **processes** :: for heavy calculation\n\nThe reason is the GIL. In the usual build of Python, only one thread at a time runs Python code. A thread that waits for a network or a disk lets the others go on.\n\nA browser can’t start threads, so run the examples here on your computer.",
   docs: {
     label: "concurrent.futures",
     url: "https://docs.python.org/3/library/concurrent.futures.html",
@@ -136,7 +136,7 @@ future.result()`,
     },
     {
       title: "Waiting for a lock you already have",
-      text: "A `Lock` can’t be taken twice, not even by the same thread, so this would wait forever without `blocking=False`. Two threads that take two locks in opposite orders also wait forever. Always take locks in the same order.\n\nAn `RLock` is a lock that the thread which has it can take again.",
+      text: "* `Lock` :: can’t be taken twice, not even by the same thread. Without `blocking=False`, this would wait forever.\n* `RLock` :: can be taken again by the thread that has it\n\nTwo threads that take two locks in opposite orders also wait forever. Always take locks in the same order.",
       code: `import threading
 
 lock = threading.Lock()

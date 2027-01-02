@@ -9,7 +9,7 @@ export default {
   ideas: [
     {
       title: "Say what goes in and out",
-      text: "Containers name their contents in brackets. `X | None` means that the value can be missing, so the caller has to check.",
+      text: "* `dict[str, int]` :: containers name their contents in brackets\n* `int | None` :: the value can be missing, so the caller has to check",
       code: `def find_age(ages: dict[str, int], name: str) -> int | None:
     return ages.get(name)
 
@@ -101,7 +101,7 @@ print(user.age + 1)`,
     },
     {
       title: "isinstance can’t look inside",
-      text: "`isinstance` works with `list`, but not with `list[int]`. Check the items yourself.",
+      text: "* `isinstance(value, list)` :: works\n* `isinstance(value, list[int])` :: raises `TypeError`. Check the items yourself.",
       code: `value = [1, 2]
 print(isinstance(value, list))
 print(all(isinstance(n, int) for n in value))

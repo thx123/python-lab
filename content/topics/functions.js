@@ -4,7 +4,7 @@ export default {
   group: "basics",
   title: "How do arguments reach a function?",
   intro:
-    "Arguments can go by position or by name. `*args` and `**kwargs` collect the rest.\n\nA function receives the object itself, not a copy, so it can change a list that you pass in.",
+    "Arguments can go by position or by name. A function receives the object itself, not a copy, so it can change a list that you pass in.",
   docs: {
     label: "Python tutorial: defining functions",
     url: "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "By position, by name, or the rest",
-      text: "`*args` collects extra positional arguments in a tuple. `**kwargs` collects extra named ones in a dict, so `kwargs.items()` gives each name with its value. Anything after `*args` or a bare `*` must be passed by name.",
+      text: "* `*args` :: collects extra positional arguments in a tuple\n* `**kwargs` :: collects extra named ones in a dict, so `kwargs.items()` gives each name with its value\n* `*` alone :: collects nothing. Like `*args`, it means that what comes after must be passed by name.",
       code: `def show(first, *args, size="M", **kwargs):
     print("first:", first)
     print("args:", args)
@@ -29,7 +29,7 @@ print(resize("cat", width=80))`,
     },
     {
       title: "Spread a collection into a call",
-      text: "The same stars work in the other direction. In a call, `*` spreads a sequence and `**` spreads a dict.",
+      text: "In a call, the same stars work in the other direction.\n\n* `area(*size)` :: spreads a sequence\n* `area(**named)` :: spreads a dict, by name",
       code: `def area(width, height):
     return width * height
 
@@ -103,7 +103,7 @@ print(add(2))`,
     },
     {
       title: "Functions made in a loop",
-      text: "All three functions in `late` share one variable, `n`. They read it only when you call them. By then the loop is over and `n` is 2, so each of them returns 2.\n\nA default value is stored in the function at the moment the function is made. So `saved=n` keeps what `n` is right now: 0 in the first function, 1 in the second, 2 in the third. The last line shows what each one stored.\n\nIt is the same rule as for the shared list above, but here it helps. You will often see it written as `lambda n=n: n`. The first `n` is the function’s own parameter, and the second is the loop’s.",
+      text: "All three functions in `late` share one variable, `n`, and read it only when you call them. By then the loop is over and `n` is 2.\n\n* `lambda: n` :: reads `n` later, so each returns 2\n* `lambda saved=n: saved` :: stores what `n` is now: 0, then 1, then 2\n\nA default is stored when the function is made. The last line of the example reads it back from `__defaults__`. It is the same rule as for the shared list above, but here it helps. You will often see it [[with one name | In `lambda n=n: n`, the first `n` is the function’s own parameter, and the second is the loop’s.]].",
       code: `late = []
 for n in range(3):
     late.append(lambda: n)  # Will read n when called.

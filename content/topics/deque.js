@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Both ends",
-      text: "`append` and `pop` work on the right. `appendleft` and `popleft` work on the left. `remove(item)` takes out the first item that is equal, wherever it is.",
+      text: "* `d.append(4)`, `d.pop()` :: work on the right\n* `d.appendleft(0)`, `d.popleft()` :: work on the left\n* `d.remove(2)` :: takes out the first item that is equal, wherever it is",
       code: `from collections import deque
 
 d = deque([1, 2, 3])
@@ -37,7 +37,7 @@ print(recent)`,
     },
     {
       title: "Rotate",
-      text: "`rotate(n)` moves `n` items from the right end to the left. A negative number goes the other way.",
+      text: "* `d.rotate(2)` :: moves 2 items from the right end to the left\n* `d.rotate(-2)` :: goes the other way",
       code: `from collections import deque
 
 d = deque([1, 2, 3, 4, 5])

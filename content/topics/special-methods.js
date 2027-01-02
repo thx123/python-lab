@@ -4,7 +4,7 @@ export default {
   group: "programs",
   title: "How do your objects work with the rest of Python?",
   intro:
-    "Python calls methods with double underscores for you: `for` calls `__iter__`, `with` calls `__enter__` and `__exit__`, and both `a < b` and `sorted` call `__lt__`. With `__call__`, an object acts like a function: `double(4)` runs `double.__call__(4)`.\n\nAn abstract base class requires its subclasses to have certain methods.",
+    "Python calls methods with double underscores for you:\n\n* `for song in mix` :: calls `__iter__`\n* `with step` :: calls `__enter__` and `__exit__`\n* `a < b`, `sorted(items)` :: call `__lt__`\n* `double(4)` :: calls `double.__call__(4)`, so an object can act like a function\n\nAn abstract base class requires its subclasses to have certain methods.",
   docs: {
     label: "Special method names",
     url: "https://docs.python.org/3/reference/datamodel.html#special-method-names",
@@ -28,7 +28,7 @@ print(list(mix))`,
     },
     {
       title: "Write an iterator by hand",
-      text: "An iterator has `__next__`, which returns the next item or raises `StopIteration` at the end. Its `__iter__` returns the object itself, so it remembers its place and can be used only once. A generator writes all this for you.",
+      text: "* `__next__` :: returns the next item, or raises `StopIteration` at the end\n* `__iter__` :: returns the object itself, so it remembers its place and can be used only once\n\nA generator writes all this for you.",
       code: `class Countdown:
     def __init__(self, start):
         self.left = start
@@ -49,7 +49,7 @@ print(list(numbers))`,
     },
     {
       title: "Set up and clean up with a class",
-      text: "`as` names whatever `__enter__` returns. Once `__enter__` has worked, `__exit__` always runs. It receives the error’s class, the error and its traceback, or `None` three times. Here it returns nothing, so the error continues.\n\nFor a simple case, `@contextmanager` is shorter.",
+      text: "* `__enter__` :: runs first, and `as` names whatever it returns\n* `__exit__` :: always runs once `__enter__` has worked. It receives the error’s class, the error and its traceback, or `None` three times.\n\nHere `__exit__` returns nothing, so the error continues. For a simple case, `@contextmanager` is shorter.",
       code: `class Step:
     def __init__(self, name):
         self.name = name

@@ -1,20 +1,11 @@
+import { escapeHtml } from "./text.js";
+
+export { escapeHtml };
+
 export const $ = (selector, root = document) => root.querySelector(selector);
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-export const escapeHtml = text =>
-  String(text).replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
-
 export const count = (number, noun) => `${number} ${noun}${number === 1 ? "" : "s"}`;
-
-// Text from the content: `code` between backticks, and a blank line between paragraphs.
-export const inline = text =>
-  escapeHtml(text).replace(/`([^`]*)`/g, (_, code) => `<code>${code}</code>`);
-export const paragraphs = text =>
-  text
-    .split("\n\n")
-    .map(paragraph => `<p>${inline(paragraph)}</p>`)
-    .join("");
-export const plain = text => text.replaceAll("`", "");
 
 // Tells screen readers what changed.
 export function announce(text) {

@@ -9,7 +9,7 @@ export default {
   ideas: [
     {
       title: "A function that remembers",
-      text: "The inner function keeps using `count` after `counter` has returned. `nonlocal` lets it assign to that name, instead of making a new local one. Each call to `counter` starts a new `count`, so `b` begins at 1 again.",
+      text: "The inner function keeps using `count` after `counter` has returned.\n\n* `nonlocal count` :: lets it assign to that name, instead of making a new local one\n* `b = counter()` :: starts a new `count`, so `b` begins at 1 again",
       code: `def counter():
     count = 0
     def step():
@@ -29,6 +29,31 @@ print(b())`,
     {
       title: "Wrap a function",
       text: "The wrapper takes any arguments, does something extra, and returns what the original returned. `wraps` copies the name and docstring of the original.",
+      compare: {
+        setup: `def logged(function):
+    def wrapper(*args):
+        print("call", args)
+        return function(*args)
+    return wrapper`,
+        sides: [
+          {
+            label: "With @",
+            code: `@logged
+def add(a, b):
+    return a + b
+
+print(add(2, 3))`,
+          },
+          {
+            label: "The same by hand",
+            code: `def add(a, b):
+    return a + b
+
+add = logged(add)
+print(add(2, 3))`,
+          },
+        ],
+      },
       code: `from functools import wraps
 
 def logged(function):
@@ -47,7 +72,7 @@ print(add(2, 3))`,
     },
     {
       title: "A decorator with options",
-      text: "`repeat(times=3)` is called first, and returns the decorator. The decorator then receives `greet` and returns the wrapper. That makes three levels of functions: one for the options, one for the function and one for each call.",
+      text: '`repeat(times=3)` is called first, and returns a decorator. Python passes `greet` to that decorator, and saves the wrapper it returns under the name `greet`. Calling `greet("ann")` then runs the wrapper.\n\nThat makes three levels of functions: one for the options, one for the function and one for each call.',
       code: `from functools import wraps
 
 def repeat(times):
@@ -68,7 +93,7 @@ greet("ann")`,
     },
     {
       title: "Ready made in functools",
-      text: "`cache` remembers the result for each set of arguments. `lru_cache(maxsize=100)` keeps only the most recently used. `partial` fills in some arguments now.",
+      text: "* `@cache` :: remembers the result for each set of arguments\n* `@lru_cache(maxsize=100)` :: keeps only the most recently used\n* `partial(int, base=2)` :: fills in some arguments now",
       code: `from functools import cache, partial
 
 @cache

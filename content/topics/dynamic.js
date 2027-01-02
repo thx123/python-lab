@@ -4,7 +4,7 @@ export default {
   group: "patterns",
   title: "How do you build an answer from smaller ones?",
   intro:
-    "Many problems contain smaller copies of themselves. Recursion solves the small ones and combines them.\n\nIf the same small problem comes up again and again, save its answer. That is dynamic programming, and it can turn hours into milliseconds. If you need every combination instead, try each option and take it back. That is backtracking.",
+    "Many problems contain smaller copies of themselves. Recursion solves the small ones and combines them.\n\n* **dynamic programming** :: saves the answers, for when the same small problem comes up again and again. It can turn hours into milliseconds.\n* **backtracking** :: tries each option and takes it back, for when you need every combination",
   docs: {
     label: "functools.cache",
     url: "https://docs.python.org/3/library/functools.html#functools.cache",
@@ -65,7 +65,7 @@ print(most_value([(5, 10), (4, 8), (3, 7), (2, 3)], 7))`,
     },
     {
       title: "Try, go on, take back",
-      text: "Backtracking builds one candidate step by step. After it has explored an option, it removes it and tries the next. Stop early whenever a candidate can’t work any more. Here the numbers are sorted first. So if one is too large, all later ones are too, and `break` skips nothing that could work.",
+      text: "Backtracking builds one candidate step by step. `append` takes an option, `search` goes on from there, and `pop` takes the option back so that the next one can be tried.\n\nStop early whenever a candidate can’t work any more. Here the numbers are sorted first. So if one is too large, all later ones are too, and `break` skips nothing that could work.",
       code: `def sums(nums, target):
     nums = sorted(nums)
     found, chosen = [], []

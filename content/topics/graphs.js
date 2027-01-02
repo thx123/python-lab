@@ -4,7 +4,7 @@ export default {
   group: "patterns",
   title: "How do you explore what is connected?",
   intro:
-    "Maps, mazes, file folders and package dependencies are all graphs: things, and links between them. A tree is a connected graph without circles.\n\nBreadth first search visits near things before far ones, so it finds the path with the fewest links. Depth first search follows one path to its end. Both need to remember where they have been.",
+    "Maps, mazes, file folders and package dependencies are all graphs: things, and links between them. A tree is a connected graph without circles.\n\n* **breadth first** :: visits near things before far ones, so it finds the path with the fewest links\n* **depth first** :: follows one path to its end\n\nBoth need to remember where they have been.",
   docs: { label: "graphlib", url: "https://docs.python.org/3/library/graphlib.html" },
   ideas: [
     {

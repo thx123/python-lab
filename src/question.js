@@ -2,10 +2,11 @@
 // is right. What happens next is up to the view.
 import { answerCode, fixFor, gap } from "./catalog.js";
 import { listing, mountEditor, mountExample } from "./code-panel.js";
-import { $, $$, announce, escapeHtml, highlight, inline, paragraphs } from "./dom.js";
+import { $, $$, announce, escapeHtml, highlight } from "./dom.js";
 import { check, cross } from "./icons.js";
 import { shuffle } from "./quiz.js";
 import { recall, remember } from "./storage.js";
+import { paragraphs, plain } from "./text.js";
 
 const defaultPrompt = "What does this print?";
 
@@ -47,7 +48,7 @@ function mountChoices(ask, { prompt, code, choices }) {
   );
   ask.innerHTML = `
     ${code ? `<div class="panel">${listing(code)}</div>` : ""}
-    <fieldset class="choices"><legend class="sr">${inline(prompt ?? defaultPrompt)}</legend>${options.join("")}</fieldset>`;
+    <fieldset class="choices"><legend class="sr">${escapeHtml(plain(prompt ?? defaultPrompt))}</legend>${options.join("")}</fieldset>`;
   return radios(ask, value => value === choices[0]);
 }
 

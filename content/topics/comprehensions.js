@@ -4,7 +4,7 @@ export default {
   group: "containers",
   title: "How do you build a list in one expression?",
   intro:
-    "A comprehension says what each item should be, where the items come from and which ones to keep.\n\nRead it as a loop: the `for` and `if` parts run in the order they are written, and the expression at the front runs last.",
+    "`[result for item in items if keep]`\n\n* `for item in items` :: where the items come from\n* `if keep` :: which ones to keep. You can leave it out.\n* `result` :: what each one becomes. It [[runs last | Only items that pass the `if` reach the front, so `[10 / n for n in nums if n]` never divides by zero.]].",
   docs: {
     label: "Python tutorial: list comprehensions",
     url: "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions",
@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Transform and filter",
-      text: "The expression comes first, then `for`, then an optional `if` that decides what to keep.",
+      text: "The front shapes each item, and an `if` at the end drops some. To change some but keep them all, put `a if cond else b` [[at the front | Nothing is dropped: every item gets one value or the other.]].",
       code: `squares = [x**2 for x in range(10)]
 even_squares = [x**2 for x in range(10) if x % 2 == 0]
 print(squares)
@@ -21,7 +21,27 @@ print(even_squares)`,
     },
     {
       title: "Flatten a ragged matrix",
-      text: "The `for` parts stay in the same order from left to right as nested loops read from top to bottom; only the result moves to the front. Think of `for row in matrix:` / `for item in row:` / `flat.append(item)` as `[item  for row in matrix  for item in row]`. Rows can have any length, and an empty row adds nothing.\n\nEvery variable must be defined to the left of where you use it, so `for row in matrix` has to come before `for item in row`. Put any `if` right after the `for` it filters, such as `[item for row in matrix if row for item in row if item > 2]`.\n\nThe inner loop can go through anything. If each item is a line of text, `line.split()` gives its words. By contrast, nested brackets like `[[item * 2 for item in row] for row in matrix]` keep the 2D shape instead of flattening.",
+      text: "Keep the `for` parts in the same order as nested loops; only the result moves to the front.\n\n* `[item for row in matrix for item in row]` :: flattens into one list; [[empty rows add nothing | The inner loop has nothing to go through, so it adds no items. Rows can have any length.]]\n* `[[item * 2 for item in row] for row in matrix]` :: keeps the rows: the [[inner brackets | They are the front expression, so they run once for each row.]] build one list per row\n* `[word for line in lines for word in line.split()]` :: the inner loop can use any iterable, here the words of each line\n* `[n for row in matrix if row for n in row if n > 2]` :: filters with each `if` right after its `for`",
+      compare: {
+        setup: "matrix = [[1, 2], [3, 4, 5], [], [6]]",
+        sides: [
+          {
+            label: "Nested loops: top to bottom",
+            code: `flat = []
+for row in matrix:
+    for item in row:
+        flat.append(item)`,
+          },
+          {
+            label: "Comprehension: result first, same order",
+            code: `flat = [
+    item
+    for row in matrix
+    for item in row
+]`,
+          },
+        ],
+      },
       code: `matrix = [[1, 2], [3, 4, 5], [], [6]]
 flat = [item for row in matrix for item in row]
 doubled = [[item * 2 for item in row] for row in matrix]
@@ -31,25 +51,26 @@ print(doubled)`,
     },
     {
       title: "The same result with chain",
-      text: "`chain.from_iterable` also flattens one level, including the result of a nested comprehension. It is lazy, so it can feed a loop without building a list. Avoid `sum(matrix, [])`: it copies the result again for every row.",
+      text: "`chain.from_iterable` also flattens one level, but lazily, with no new list. Avoid [[`sum(matrix, [])` | It is slow: it copies the growing list again on every row.]].",
       code: `from itertools import chain
 
 matrix = [[1, 2], [3, 4, 5], [], [6]]
 doubled = [[item * 2 for item in row] for row in matrix]
 print(list(chain.from_iterable(matrix)))
 print(list(chain.from_iterable(doubled)))
-print(sum(chain.from_iterable(matrix)))  # Lazily sums the numbers.
-# Avoid sum(matrix, []): it copies the list on every row.`,
+print(sum(chain.from_iterable(matrix)))`,
       output: "[1, 2, 3, 4, 5, 6]\n[2, 4, 6, 8, 10, 12]\n21",
     },
     {
       title: "Dicts, sets and generators",
-      text: "Braces make a dict or a set. Parentheses make a generator, which produces one item at a time and never holds them all.",
+      text: "The signs around it decide what you get.\n\n* `[len(word) for word in words]` :: **list**, with every item in memory\n* `{word: len(word) for word in words}` :: **dict**, from `key: value` pairs\n* `{word[0] for word in words}` :: **set** of unique items, from single values instead of pairs\n* `(len(word) for word in words)` :: **generator**, [[not a tuple | Python has no tuple comprehension. Pass the generator to `tuple` if you need one.]]\n\nA generator makes one item at a time and never holds them all. It works [[only once | After its last item it stays empty. Write the expression again to start over.]]. As the only argument of a call, as in the last line below, it needs no `()` of its own.",
       code: `words = ["hi", "hello", "hey"]
 print({word: len(word) for word in words})
 print({word[0] for word in words})
+lengths = (len(word) for word in words)
+print(sum(lengths))
 print(sum(len(word) for word in words))`,
-      output: "{'hi': 2, 'hello': 5, 'hey': 3}\n{'h'}\n10",
+      output: "{'hi': 2, 'hello': 5, 'hey': 3}\n{'h'}\n10\n10",
     },
   ],
   trace: {
@@ -85,7 +106,7 @@ flat = [item for item in row for row in matrix]`,
     },
     {
       title: "Two different places for if",
-      text: "An `if` at the end filters. An `if` with `else` at the front chooses a value and keeps every item.",
+      text: "* `[n for n in nums if n % 2 == 0]` :: **filters**, so the odd numbers are dropped\n* `[n if n % 2 == 0 else 0 for n in nums]` :: **chooses** a value, so every item stays",
       code: `nums = [1, 2, 3, 4]
 print([n for n in nums if n % 2 == 0])
 print([n if n % 2 == 0 else 0 for n in nums])`,

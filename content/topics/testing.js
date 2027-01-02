@@ -31,7 +31,7 @@ def test_negative_count_is_refused():
     },
     {
       title: "One test, many cases",
-      text: "`parametrize` runs the test once for each case, and reports each one separately. A fixture prepares something for a test. `tmp_path` is a ready made fixture with an empty folder.",
+      text: "* `parametrize` :: runs the test once for each case, and reports each one separately\n* `@pytest.fixture` :: marks a function that prepares something for a test\n* `tmp_path` :: is a ready made fixture with an empty folder",
       language: "pytest",
       code: `# test_slug.py
 import pytest
@@ -72,7 +72,7 @@ print("passed")`,
     },
     {
       title: "Stand in for a service",
-      text: "A `Mock` accepts any call and records it. Use one for things that are slow, cost money or send real messages. Prefer the real thing when it is quick.\n\n`return_value` is what each call returns. `side_effect` can be a list with one result for each call, or a function that works it out. `call_args.args` has the arguments of the latest call.",
+      text: "A `Mock` accepts any call and records it. Use one for things that are slow, cost money or send real messages. Prefer the real thing when it is quick.\n\n* `return_value` :: what each call returns\n* `side_effect` :: a list with one result for each call, or a function that works it out\n* `call_args.args` :: the arguments of the latest call",
       code: `from unittest.mock import Mock
 
 def welcome(user, mailer):

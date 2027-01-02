@@ -230,3 +230,114 @@ test("the skip link leads to the heading", async ({ page, browserName }) => {
   await page.keyboard.press("Enter");
   await expect(heading(page)).toBeFocused();
 });
+
+const tooltip = page => page.getByRole("tooltip");
+
+test("a tip opens on hover, stays after a click and closes with Escape", async ({ page }) => {
+  await page.goto("./#learn/comprehensions");
+  const phrase = page.getByRole("button", { name: "runs last" });
+  await expect(tooltip(page)).toHaveCount(0);
+
+  await phrase.hover();
+  await expect(tooltip(page)).toContainText("never divides by zero");
+  await expect(phrase).toHaveAttribute("aria-expanded", "true");
+  await tooltip(page).hover(); // The mouse can go into the box.
+  await expect(tooltip(page)).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(tooltip(page)).toHaveCount(0);
+
+  await phrase.click();
+  await page.mouse.move(0, 0);
+  await expect(tooltip(page)).toBeVisible();
+  await phrase.click();
+  await expect(tooltip(page)).toHaveCount(0);
+  await expect(phrase).toHaveAttribute("aria-expanded", "false");
+
+  await phrase.press("Enter");
+  await expect(tooltip(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tooltip(page)).toHaveCount(0);
+
+  await phrase.click();
+  await heading(page).click();
+  await expect(tooltip(page)).toHaveCount(0);
+});
+
+test("a tip that was clicked stays while the page scrolls, until its phrase is gone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto("./#learn/comprehensions");
+  const phrase = page.getByRole("button", { name: "runs last" });
+  await phrase.click();
+  // Another phrase can move under the mouse.
+  await page.getByRole("button", { name: "at the front" }).dispatchEvent("pointerover", {
+    pointerType: "mouse",
+  });
+  await expect(tooltip(page)).toContainText("never divides by zero");
+  await phrase.evaluate(button => button.scrollIntoView({ block: "start" }));
+  await expect(tooltip(page)).toBeInViewport({ ratio: 1 });
+  await phrase.evaluate(button => button.scrollIntoView({ block: "end" }));
+  await expect(tooltip(page)).toBeInViewport({ ratio: 1 });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(tooltip(page)).toHaveCount(0);
+  await expect(phrase).toHaveAttribute("aria-expanded", "false");
+});
+
+test("a tip opens when the keyboard reaches its phrase", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit", "Safari doesn't Tab to buttons by default.");
+  await page.goto("./#learn/comprehensions");
+  await page.getByRole("button", { name: "at the front" }).focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("button", { name: "runs last" })).toBeFocused();
+  await expect(tooltip(page)).toContainText("never divides by zero");
+  await page.keyboard.press("Tab");
+  await expect(tooltip(page)).toContainText("Nothing is dropped");
+  await expect(tooltip(page)).toHaveCount(1);
+});
+
+test.describe("with a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("a tap opens and closes a tip", async ({ page }) => {
+    await page.goto("./#learn/comprehensions");
+    const phrase = page.getByRole("button", { name: "runs last" });
+    await phrase.tap();
+    await expect(tooltip(page)).toBeVisible();
+    await phrase.tap();
+    await expect(tooltip(page)).toHaveCount(0);
+    await phrase.tap();
+    await heading(page).tap();
+    await expect(tooltip(page)).toHaveCount(0);
+  });
+});
+
+test("every open tip stays on a 320px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("./#learn/comprehensions");
+  const phrases = page.locator(".tip-btn");
+  await expect(phrases.first()).toBeVisible();
+  for (const phrase of await phrases.all()) {
+    await phrase.click();
+    await expect(tooltip(page)).toBeVisible();
+    const { left, right, extra } = await tooltip(page).evaluate(box => ({
+      ...box.getBoundingClientRect().toJSON(),
+      extra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    expect(extra).toBe(0);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(320);
+    await page.keyboard.press("Escape");
+  }
+});
+
+for (const theme of ["dark", "light"]) {
+  test(`an open tip is accessible in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript(name => localStorage.setItem("python-lab:theme", name), theme);
+    await page.goto("./#learn/comprehensions");
+    await page.getByRole("button", { name: "not a tuple" }).click();
+    await expect(tooltip(page)).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
+  });
+}

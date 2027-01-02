@@ -12,7 +12,22 @@ export default {
   ideas: [
     {
       title: "enumerate and zip",
-      text: "`enumerate` adds a position to each item. `zip` walks through several sequences together.",
+      text: "`enumerate` adds a position to each item.\n\n`zip` walks through several sequences together.",
+      compare: {
+        setup: `names = ["ann", "bob"]`,
+        sides: [
+          {
+            label: "With enumerate",
+            code: `for place, name in enumerate(names, 1):
+    print(place, name)`,
+          },
+          {
+            label: "Counting by hand",
+            code: `for index in range(len(names)):
+    print(index + 1, names[index])`,
+          },
+        ],
+      },
       code: `names = ["ann", "bob"]
 ages = [31, 25]
 for number, name in enumerate(names, start=1):
@@ -22,7 +37,7 @@ print(dict(zip(names, ages)))`,
     },
     {
       title: "Sort by a key",
-      text: "`key` computes what to compare. Items with equal keys keep their order. A tuple as the key sorts by several things, and a minus sign reverses a number.",
+      text: "`key` computes what to compare. Items with equal keys keep their order.\n\n* `key=lambda p: p[1]` :: sorts by age\n* `key=lambda p: (-p[1], p[0])` :: sorts by age, largest first, then by name. The minus sign reverses a number.",
       code: `people = [("Ann", 30), ("Bob", 25), ("Eve", 30)]
 print(sorted(people, key=lambda p: p[1]))
 print(sorted(people, key=lambda p: (-p[1], p[0])))
@@ -32,7 +47,7 @@ print(max(people, key=lambda p: p[1]))`,
     },
     {
       title: "any and all",
-      text: "`any` is true if at least one item is true. `all` is true if none are false, so `all([])` is true. Both stop as soon as they know.",
+      text: "* `any(n > 4 for n in nums)` :: is true if at least one number is above 4\n* `all(n > 4 for n in nums)` :: is true if no number fails the test, so `all([])` is true\n\nBoth stop as soon as they know.",
       code: `nums = [2, 4, 5]
 print(any(n > 4 for n in nums))
 print(all(n > 4 for n in nums))

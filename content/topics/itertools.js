@@ -4,12 +4,12 @@ export default {
   group: "data",
   title: "How do you combine iterators?",
   intro:
-    "`itertools` has building blocks for loops: join inputs, take a part, pair neighbors, group runs and list combinations.\n\nThey are lazy, so most work on huge or endless inputs. The exceptions are `product`, `permutations` and `combinations`, which read their whole input first. Wrap a result in `list` to see its items, but never an endless one.",
+    "`itertools` has building blocks for loops: join inputs, take a part, pair neighbors, group runs and list combinations.\n\nThey are lazy, so most work on huge or [[endless inputs | `product`, `permutations` and `combinations` are the exceptions. They read their whole input first.]]. Wrap a result in `list` to see its items, but never an endless one.",
   docs: { label: "itertools", url: "https://docs.python.org/3/library/itertools.html" },
   ideas: [
     {
       title: "Join, and take a part",
-      text: "`chain` reads one input after another. `islice` slices any iterator, even an endless one such as `count`.",
+      text: '* `chain([1, 2], (3,), "ab")` :: reads one input after another\n* `count(10, 5)` :: counts from 10 in steps of 5, without end\n* `islice(count(10, 5), 3)` :: slices any iterator, even an endless one',
       code: `from itertools import chain, count, islice
 
 print(list(chain([1, 2], (3,), "ab")))
@@ -18,7 +18,7 @@ print(list(islice(count(10, 5), 3)))`,
     },
     {
       title: "Neighbors and batches",
-      text: "`pairwise` gives overlapping pairs. `batched` cuts the input into tuples, and the last may be shorter. They need Python 3.10 and 3.12.",
+      text: '* `pairwise([10, 15, 12])` :: gives overlapping pairs: 10 with 15, then 15 with 12\n* `batched("abcde", 2)` :: cuts the input into tuples of 2: ab, cd, and a shorter last one, e\n\nThey need Python 3.10 and 3.12.',
       code: `from itertools import batched, pairwise
 
 print([b - a for a, b in pairwise([10, 15, 12])])
@@ -40,7 +40,7 @@ for size, group in groupby(words, key=len):
     },
     {
       title: "Every combination",
-      text: "`product` replaces nested loops. In `permutations` order matters, and in `combinations` it doesn’t.",
+      text: '* `product("ab", [1, 2])` :: replaces nested loops\n* `permutations("abc", 2)` :: order matters, so ab and ba both count\n* `combinations("abc", 2)` :: order doesn’t matter, so ab counts and ba doesn’t',
       code: `from itertools import combinations, permutations, product
 
 print(list(product("ab", [1, 2])))
@@ -50,7 +50,7 @@ print(len(list(permutations("abc", 2))))`,
     },
     {
       title: "Running results",
-      text: "`accumulate` yields every total along the way. Pass a function such as `max` for a running maximum.",
+      text: "* `accumulate([2, 3, 4])` :: yields every total along the way\n* `accumulate([3, 1, 4, 2], max)` :: uses your function instead, here for a running maximum",
       code: `from itertools import accumulate
 
 print(list(accumulate([2, 3, 4])))

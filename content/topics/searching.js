@@ -4,7 +4,7 @@ export default {
   group: "patterns",
   title: "How do you avoid checking everything?",
   intro:
-    "Big O says how the work grows with n, the number of items. A single pass over the items is O(n). Checking every pair is O(n²), so 10 times more items mean 100 times more work. Skipping half of what is left at each step is O(log n).\n\nThese patterns get you from O(n²) to O(n), or from O(n) to O(log n). Before you write code, ask what you already know. Is the input sorted? Can a set or a dict remember what you saw?",
+    "Big O says how the work grows with n, the number of items.\n\n* **O(log n)** :: skips half of what is left at each step\n* **O(n)** :: goes over the items once\n* **O(n²)** :: checks every pair, so 10 times more items mean 100 times more work\n\nThese patterns move you up in this list. Before you write code, ask what you already know. Is the input sorted? Can a set or a dict remember what you saw?",
   docs: { label: "bisect", url: "https://docs.python.org/3/library/bisect.html" },
   ideas: [
     {
@@ -22,7 +22,7 @@ print(two_sum([5, 2, 8, 4], 9))`,
     },
     {
       title: "Two pointers from both ends",
-      text: "In sorted data, a sum that is too small needs a larger left number, and one that is too large a smaller right number. Each step rules out one item for good.",
+      text: "In sorted data, each step rules out one item for good.\n\n* `left += 1` :: the sum is too small, so it needs a larger left number\n* `right -= 1` :: the sum is too large, so it needs a smaller right number",
       code: `def pair_with_sum(nums, target):
     left, right = 0, len(nums) - 1
     while left < right:
@@ -56,7 +56,7 @@ print(longest_unique("abba"))`,
     },
     {
       title: "Binary search with bisect",
-      text: "`bisect_left` finds where a value belongs in a sorted list, in O(log n). A million items take about 20 steps. With `key`, it can also search for the first item that passes a test.",
+      text: "* `bisect_left(nums, 3)` :: finds where 3 belongs in a sorted list, before any equal items\n* `bisect_right(nums, 3)` :: finds the place after them\n\nBoth take O(log n): about 20 steps for a million items. With `key`, they can also search for the first item that passes a test.",
       code: `from bisect import bisect_left, bisect_right
 
 nums = [1, 3, 3, 3, 7]

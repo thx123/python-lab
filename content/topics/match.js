@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Compare with several values",
-      text: "`|` means or. `_` fits everything, so it goes last. Without it, a value that fits nothing is simply ignored.",
+      text: '* `case "q" | "esc"` :: `|` means or\n* `case _` :: fits everything, so it goes last. Without it, a value that fits nothing is simply ignored.',
       code: `def action(key):
     match key:
         case "q" | "esc":
@@ -29,7 +29,7 @@ print(action("x"))`,
     },
     {
       title: "Match a list and name its parts",
-      text: '`["go", place]` fits a list of exactly two items that starts with `"go"`, and stores the second in `place`. A star collects the rest in a list, which can be empty. An `if` after the pattern adds a condition, so `"take"` with nothing after it doesn’t fit.',
+      text: '* `case ["go", place]` :: fits exactly two items, starting with `"go"`. It stores the second in `place`.\n* `case ["take", *things]` :: the star collects the rest in a list, which can be empty\n* `if things` :: adds a condition, so `"take"` with nothing after it doesn’t fit',
       code: `def act(command):
     match command.split():
         case ["go", place]:
@@ -46,7 +46,7 @@ print(act("take"))`,
     },
     {
       title: "Look inside objects and dicts",
-      text: '`case Circle(radius=0)` creates nothing. It asks whether the value is a `Circle` whose radius is 0. `Circle(radius=r)` fits any `Circle`, and stores its radius in `r`.\n\nA dict pattern needs only the keys that it names, so the color doesn’t matter. Nothing fits `"line"`, so the function returns `None`.',
+      text: '* `case Circle(radius=0)` :: fits a `Circle` whose radius is 0. It creates nothing.\n* `case Circle(radius=r)` :: fits any `Circle`, and stores its radius in `r`\n* `case {"side": side}` :: needs only the keys that it names, so the color doesn’t matter\n\nNothing fits `"line"`, so the function returns `None`.',
       code: `from dataclasses import dataclass
 
 @dataclass
@@ -70,7 +70,7 @@ print(describe("line"))`,
     },
     {
       title: "Name the choices with Enum",
-      text: 'Here `OPEN` and `PAID` are members, each with a name and a value. `Status("paid")` finds the member with that value. Each member exists once, so you can compare with `is`.',
+      text: 'Here `OPEN` and `PAID` are members, each with a name and a value.\n\n* `Status("paid")` :: finds the member with that value\n* `status is Status.PAID` :: works, because each member exists once',
       code: `from enum import Enum
 
 class Status(Enum):
@@ -115,7 +115,7 @@ match order:
   pitfalls: [
     {
       title: "A bare name fits everything",
-      text: "`case LIMIT` doesn’t compare with `LIMIT`. It stores the value in that name, so it always fits, and `LIMIT` is 3 inside the function. Write the value itself, or a name with a dot, such as `Status.PAID`.\n\nWith another `case` below it, Python refuses the code with a `SyntaxError`.",
+      text: "* `case LIMIT` :: doesn’t compare. It stores the value in `LIMIT`, so it always fits.\n* `case 10`, `case Status.PAID` :: compare. Write the value itself, or a name with a dot.\n\nSo `LIMIT` is 3 inside the function. With another `case` below it, Python refuses the code with a `SyntaxError`.",
       code: `LIMIT = 10
 
 def check(n):

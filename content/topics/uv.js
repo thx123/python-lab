@@ -9,7 +9,7 @@ export default {
   ideas: [
     {
       title: "Split the code into files",
-      text: "`import bank` runs the file `bank.py` and gives you the module, and `bank.fee` is the `fee` in it. `from bank import fee` gives you only that name. Only the first import runs the file. Later ones reuse the result, so `loading bank` appears once.\n\nDon’t name a file after a module that you need: your own `random.py` would hide Python’s.",
+      text: "* `import bank` :: runs the file `bank.py` and gives you the module. `bank.fee` is the `fee` in it.\n* `from bank import fee` :: gives you only that name\n\nOnly the first import runs the file. Later ones reuse the result, so `loading bank` appears once.\n\nDon’t name a file after a module that you need: your own `random.py` would hide Python’s.",
       language: "desktop",
       code: `# Write the second file, bank.py.
 with open("bank.py", "w") as file:
@@ -27,7 +27,7 @@ print(fee)`,
     },
     {
       title: "Run a file, or import it",
-      text: '`__name__` is `"__main__"` in the file that you run, and the module’s own name in a file that is imported. The `if` lets a file do its work when you run it, and stay quiet when another file or a test imports it.',
+      text: 'The value of `__name__` depends on how a file is used.\n\n* `"__main__"` :: in the file that you run\n* `"json"` :: in the imported `json` module, which gets its own name\n\nThe `if` lets a file do its work when you run it, and stay quiet when another file or a test imports it.',
       code: `import json
 
 def main():
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     },
     {
       title: "Create a project",
-      text: "`uv` replaces separate tools such as `pyenv`, `venv` and `pip`. `uv init` writes `pyproject.toml`, which describes the project, and `.python-version`, which pins the Python version. If you don’t have that version, uv downloads it when it is needed.",
+      text: "`uv` replaces separate tools such as `pyenv`, `venv` and `pip`. `uv init` writes two files that matter here:\n\n* `pyproject.toml` :: describes the project\n* `.python-version` :: pins the Python version. If you don’t have it, uv downloads it when it is needed.",
       language: "shell",
       code: `# Install uv (macOS and Linux)
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -51,7 +51,7 @@ cd demo`,
     },
     {
       title: "Add packages, then run",
-      text: "`uv add` records the package in `pyproject.toml`, locks exact versions in `uv.lock` and installs into `.venv`. `uv run` uses that environment, so you never have to activate it.",
+      text: "`uv add` changes three places:\n\n* `pyproject.toml` :: records the package\n* `uv.lock` :: locks exact versions\n* `.venv` :: gets the package installed\n\n`uv run` uses that environment, so you never have to activate it.",
       language: "shell",
       code: `uv add requests
 uv add --dev pytest
@@ -60,7 +60,7 @@ uv run pytest`,
     },
     {
       title: "Recreate it on another computer",
-      text: "Commit `pyproject.toml`, `uv.lock` and `.python-version`. Leave `.venv` out: `uv sync` rebuilds it from the lock file, with the same versions.",
+      text: "* **commit** :: `pyproject.toml`, `uv.lock` and `.python-version`\n* **leave out** :: `.venv`. `uv sync` rebuilds it from the lock file, with the same versions.",
       language: "shell",
       code: `git clone https://example.com/demo.git
 cd demo
@@ -95,7 +95,7 @@ uv run python -V`,
   pitfalls: [
     {
       title: "from makes a name of its own",
-      text: "`from rates import rate` gives your file a name of its own for the value. When the module’s `rate` changes later, your name still has the old value. Use `rates.rate` to see changes.",
+      text: "* `from rates import rate` :: gives your file a name of its own. It still has the old value when the module’s `rate` changes later.\n* `rates.rate` :: looks in the module each time, so you see changes",
       language: "desktop",
       code: `# Write the second file, rates.py.
 with open("rates.py", "w") as file:
@@ -111,7 +111,7 @@ print(rate)`,
     },
     {
       title: "Installing without recording",
-      text: "`uv pip install` changes only the environment. The project files don’t mention the package, so the next `uv sync` removes it and nobody else gets it. Use `uv add`.",
+      text: "* `uv pip install requests` :: changes only the environment. The next `uv sync` removes the package, and nobody else gets it.\n* `uv add requests` :: also records it in the project files",
       language: "shell",
       code: `uv pip install requests   # not recorded
 uv add requests           # recorded and locked`,

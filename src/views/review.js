@@ -1,6 +1,6 @@
 // Review: cards that come back after 1, 3, 7 and 21 days, and a list of all of them to search.
 import { cards, topics } from "../catalog.js";
-import { $, announce, count, inline, paragraphs, plain } from "../dom.js";
+import { $, announce, count } from "../dom.js";
 import { arrowRight } from "../icons.js";
 import { learnLink, reviewLink } from "../links.js";
 import { readProgress, recordReview } from "../progress.js";
@@ -8,6 +8,7 @@ import { nextState, reviewQueue, statusOf, today } from "../schedule.js";
 import { matches } from "../search.js";
 
 import { startRound, gradeCard, roundSize } from "../review-round.js";
+import { inline, paragraphs, plain } from "../text.js";
 const filters = { topic: "", text: "" }; // Kept while the page is open.
 
 export function renderReview(root, { card: linkedCard }, onChange) {
@@ -36,7 +37,7 @@ export function renderReview(root, { card: linkedCard }, onChange) {
     cards.filter(
       ({ topic, front, back }) =>
         (!filters.topic || topic.id === filters.topic) &&
-        matches(`${topic.label} ${front} ${back}`, filters.text),
+        matches([topic.label, front, back].map(plain).join(" "), filters.text),
     );
 
   function resetRound(linked) {

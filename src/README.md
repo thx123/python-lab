@@ -13,6 +13,8 @@ Plain JavaScript modules, with no build step. Start with `main.js`.
 * `catalog.js`: finds topics, cards and exercises by id.
 * `search.js`, `theme.js`, `guide.js`: the search box, the color theme and the "New here?" guide.
 * `feedback.js`, `feedback-config.js`: the "Suggest a fix" link and on-demand "Like or comment" widget (giscus).
+* `text.js`: turns the marks in the texts into HTML (see [`content/`](../content/README.md)).
+* `tips.js`: opens, closes and places the small boxes behind dotted phrases. JavaScript Lab uses the same `text.js` and `tips.js`, so change both labs together.
 * `dom.js`, `icons.js`: small shared helpers.
 
 ## Session boundaries

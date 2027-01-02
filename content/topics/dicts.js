@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Insist or allow",
-      text: "Use `d[key]` when a missing key is a bug, so that you find out. Use `get` when it is normal. `get` returns `None` unless you give another default, and never adds the key.",
+      text: '* `ages["bob"]` :: raises `KeyError`. Use it when a missing key is a bug, so that you find out.\n* `ages.get("bob")` :: returns `None`. Use it when a missing key is normal.\n* `ages.get("bob", 0)` :: returns your own default\n\n`get` never adds the key.',
       code: `ages = {"ann": 31}
 print(ages.get("bob"))
 print(ages.get("bob", 0))
@@ -35,7 +35,7 @@ print(counts)`,
     },
     {
       title: "Group with setdefault",
-      text: "`setdefault` returns the value for a key. If the key is missing, it first stores the default that you pass. So there is always a list to append to, even for the first name with a letter.",
+      text: "`setdefault` returns the value for a key. If the key is missing, it first stores the default that you pass, like `if key not in d: d[key] = []`. So there is always a list to append to, even for the first name with a letter.",
       code: `groups = {}
 for name in ["ann", "bob", "amy"]:
     groups.setdefault(name[0], []).append(name)
@@ -44,7 +44,7 @@ print(groups)`,
     },
     {
       title: "Loop and merge",
-      text: "A dict loops over its keys. `items()` gives pairs. `a | b` builds a merged dict, and the right side wins. `{**a, **b}` does the same.",
+      text: "* `for key in merged` :: loops over the keys\n* `merged.items()` :: gives pairs of key and value\n* `defaults | chosen` :: builds a merged dict, and the right side wins\n* `{**defaults, **chosen}` :: spreads both into a new dict, and later entries win",
       code: `defaults = {"color": "blue", "size": "M"}
 chosen = {"color": "red"}
 merged = defaults | chosen

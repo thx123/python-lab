@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Slice from either end",
-      text: "Leave out `start` or `stop` to reach the edge. A step of `-1` reverses. A slice past the end is just shorter, while an index past the end raises `IndexError`.",
+      text: "* `letters[1:3]` :: indexes 1 and 2, without 3\n* `letters[-2:]` :: leave out `start` or `stop` to reach the edge\n* `letters[::-1]` :: a step of `-1` reverses\n* `letters[3:99]` :: a slice past the end is just shorter\n\nAn index past the end raises `IndexError`.",
       code: `letters = ["a", "b", "c", "d", "e"]
 print(letters[1:3])
 print(letters[-2:])
@@ -22,7 +22,7 @@ print(letters[3:99])`,
     },
     {
       title: "Add one item or many",
-      text: "`append` adds its argument as one item. `extend` adds each item of an iterable.",
+      text: "* `a.append([3, 4])` :: adds its argument as one item\n* `b.extend([3, 4])` :: adds each item of an iterable",
       code: `a = [1, 2]
 a.append([3, 4])
 print(a)
@@ -34,7 +34,7 @@ print(b)`,
     },
     {
       title: "What is slow?",
-      text: "Adding and removing at the end is fast. `insert(0, x)`, `pop(0)` and `x in items` may move or check every item. For the front, use a `deque`. For membership, use a `set`.",
+      text: "Adding and removing at the end is fast. These may move or check every item:\n\n* `items.insert(0, x)`, `items.pop(0)` :: for the front, use a `deque`\n* `x in items` :: for membership, use a `set`",
       code: `stack = []
 stack.append("first")
 stack.append("second")
@@ -44,7 +44,7 @@ print(stack)`,
     },
     {
       title: "Count with a step",
-      text: "`range(start, stop, step)` leaves out `stop`, like a slice. A negative step counts down. If the step leads away from `stop`, the range is empty and there is no error. That is why the last one gives nothing: without a step, `range` counts up.",
+      text: "`range(start, stop, step)` leaves out `stop`, like a slice.\n\n* `range(0, 10, 3)` :: counts up by 3\n* `range(5, 0, -1)` :: counts down\n* `range(5, 0)` :: is empty. Without a step it counts up, away from `stop`, and that is no error.",
       code: `print(list(range(0, 10, 3)))
 print(list(range(5, 0, -1)))
 print(list(range(5, 0)))`,
@@ -67,7 +67,7 @@ for row in matrix:
   pitfalls: [
     {
       title: "Methods that change a list return None",
-      text: "`sort`, `append`, `extend` and `reverse` change the list and return `None`. `sorted` and `reversed` leave the original alone.",
+      text: "* `sort`, `append`, `extend`, `reverse` :: change the list and return `None`\n* `sorted`, `reversed` :: leave the original alone",
       code: `items = [3, 1, 2]
 result = items.sort()
 print(result, items)

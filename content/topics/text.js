@@ -9,7 +9,7 @@ export default {
   ideas: [
     {
       title: "Split, join and format",
-      text: "`split()` without arguments splits on any whitespace. `join` belongs to the separator. After the colon, an f string takes a format: `.2f` gives two decimals, and `03d` fills a number up to three characters with zeros. `!r` shows a value as `repr` does, so text keeps its quotes.",
+      text: '* `line.split(",")` :: cuts at each comma. Without an argument, it cuts at any whitespace.\n* `" and ".join(names)` :: puts the separator between the names\n* `f"{3.14159:.2f}"` :: gives two decimals\n* `f"{7:03d}"` :: fills a number up to three characters with zeros\n* `f"{code!r}"` :: shows a value as `repr` does, so text keeps its quotes',
       code: `line = "  ann,  bob "
 names = [name.strip() for name in line.split(",")]
 print(names)
@@ -23,7 +23,7 @@ print(f"{code} and {code!r}")`,
     },
     {
       title: "Find a pattern",
-      text: '`findall` returns every match. `search` returns the first as a match object, or `None`. Write patterns as raw strings, `r"..."`, so that Python leaves the backslashes alone.\n\n`\\d` is a digit, `\\w` is a letter, digit or underscore, and `\\s` is a space, tab or line end. `+` means one or more. Parentheses make a group. If a pattern has groups, `findall` returns the groups instead of the whole match.',
+      text: '* `re.findall(pattern, text)` :: returns every match, as a list\n* `re.search(pattern, text)` :: returns the first as a match object, or `None`\n\nWrite patterns as raw strings, `r"..."`, so that Python leaves the backslashes alone.\n\n* `\\d` :: a digit\n* `\\w` :: a letter, digit or underscore\n* `\\s` :: a space, tab or line end\n* `+` :: one or more of what comes before\n* `(\\w+)` :: parentheses make a group. With groups, `findall` returns them instead of the whole match.',
       code: String.raw`import re
 
 text = "ann: 31, bob: 25"
@@ -38,7 +38,7 @@ print(match.span())`,
     },
     {
       title: "Replace and split by pattern",
-      text: "`sub` replaces every match, and `\\1` stands for the first group. `re.split` cuts at every match.",
+      text: "* `re.sub(pattern, new, text)` :: replaces every match. In `new`, `\\1` stands for the first group.\n* `re.split(pattern, text)` :: cuts at every match",
       code: String.raw`import re
 
 print(re.sub(r"\s+", " ", "too   many    spaces"))
@@ -48,7 +48,7 @@ print(re.split(r"[,;] ?", "a, b;c"))`,
     },
     {
       title: "Text and bytes",
-      text: "`encode` turns text into `bytes`, which can’t change. A `bytearray` can. An index gives a number, not a letter.",
+      text: '* `"né".encode("utf-8")` :: turns text into `bytes`, which can’t change\n* `data.decode("utf-8")` :: turns `bytes` into text\n* `bytearray(b"ABC")` :: holds bytes that can change\n\nAn index gives a number, not a letter.',
       code: `data = "né".encode("utf-8")
 print(data)
 print(len("né"))
@@ -88,7 +88,7 @@ top = Counter(words).most_common(1)`,
   pitfalls: [
     {
       title: "Greedy matches",
-      text: "`.*` takes as much as it can. Add `?` to take as little as possible.",
+      text: "* `.*` :: takes as much as it can\n* `.*?` :: takes as little as possible",
       code: `import re
 
 html = "<b>one</b> <b>two</b>"

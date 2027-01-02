@@ -195,12 +195,96 @@ h3:focus {
   margin: 8px 0 18px;
   text-wrap: pretty;
 }
-.intro p + p,
-.part p + p,
-.back p + p,
-.prompt p + p,
-.front p + p {
+:is(.intro, .part, .back, .prompt, .front) :is(p, .points, .pairs) + :is(p, .points, .pairs) {
   margin-top: 12px;
+}
+.points,
+.pairs {
+  display: grid;
+  max-width: 78ch;
+}
+.points {
+  gap: 5px;
+}
+.points li {
+  position: relative;
+  padding-left: 16px;
+}
+.points li::before {
+  content: "";
+  position: absolute;
+  top: calc(0.775em - 3px);
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.pairs {
+  grid-template-columns: fit-content(58%) minmax(0, 1fr);
+  gap: 7px 14px;
+}
+.pairs li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-left: 10px;
+  border-left: 2px solid var(--tone);
+}
+.pair-key,
+.pair-val {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A phrase with more to say. src/tips.js opens its box and places it. */
+.tip {
+  display: inline;
+}
+.tip-btn {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--tone);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+.tip-btn:is(:hover, [aria-expanded="true"]) {
+  background: var(--hover);
+}
+.tip-box {
+  position: fixed;
+  z-index: 5;
+  display: block;
+  width: max-content;
+  max-width: min(310px, calc(100% - 16px));
+  padding: 8px 11px;
+  border: 1px solid var(--rail);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  font: 400 13.5px/1.45 var(--sans);
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: auto;
+}
+/* Covers the gap to the phrase, so that a slow mouse keeps the box open. */
+.tip-box::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -7px 0;
 }
 .chip {
   display: inline-flex;
@@ -301,6 +385,16 @@ h3:focus {
 }
 #results .narrow {
   padding-top: 6px;
+}
+
+@media (max-width: 520px) {
+  .pairs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .pairs li {
+    gap: 1px;
+  }
 }
 
 @media (max-width: 480px) {

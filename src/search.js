@@ -1,54 +1,57 @@
 // The search box: topics, their parts, cards and exercises.
 import { cards, exercises, topics } from "./catalog.js";
-import { $, announce, count, escapeHtml, plain } from "./dom.js";
+import { $, announce, count, escapeHtml } from "./dom.js";
 import { cross } from "./icons.js";
 import { learnLink, practiceLink, reviewLink } from "./links.js";
+import { plain } from "./text.js";
 
 export const searchBox = $("#q");
 
-const normalize = text => plain(text).toLowerCase();
-
-// Whether the text contains every word of the query.
-export const matches = (text, query) =>
-  normalize(query)
-    .split(/\s+/)
-    .every(word => normalize(text).includes(word));
+// Whether the plain text contains every word of the query. Code marks in the query don't count.
+export function matches(text, query) {
+  const words = query.replaceAll("`", "").toLowerCase().split(/\s+/);
+  return words.every(word => text.toLowerCase().includes(word));
+}
 
 const entries = topics.flatMap(topic => [
   {
     kind: "Topic",
     title: topic.label,
-    note: topic.title,
+    note: plain(topic.title),
     link: learnLink(topic.id),
     topic,
-    text: topic.intro,
+    text: plain(topic.intro),
   },
-  ...[...topic.ideas, ...topic.pitfalls].map(({ title, text, code }) => ({
+  ...[...topic.ideas, ...topic.pitfalls].map(({ title, text, code, compare }) => ({
     kind: "Lesson",
-    title,
+    title: plain(title),
     note: topic.label,
     link: learnLink(topic.id, title),
     topic,
-    text: `${text} ${code}`,
+    text: [
+      plain(text),
+      ...(compare?.sides ?? []).flatMap(({ label, code }) => [plain(label), code]),
+      code,
+    ].join(" "),
   })),
 ]);
 entries.push(
   ...cards.map(({ id, front, back, topic }) => ({
     kind: "Card",
-    title: front,
+    title: plain(front),
     note: topic.label,
     link: reviewLink(id),
     topic,
-    text: back,
+    text: plain(back),
   })),
   // The answers stay out of the search, so that it doesn't give them away.
   ...exercises.map(({ id, title, topic, versions }) => ({
     kind: "Exercise",
-    title,
+    title: plain(title),
     note: topic.label,
     link: practiceLink(id),
     topic,
-    text: versions.map(({ prompt = "" }) => prompt).join(" "),
+    text: versions.map(({ prompt = "" }) => plain(prompt)).join(" "),
   })),
 );
 
@@ -65,7 +68,7 @@ export function renderSearch(root, query, onClear) {
   const rows = results.map(
     ({ kind, title, note, link, topic }) => `
       <li data-tone="${topic.tone}"><a class="row" href="${link}">
-        <span class="mono">${kind}</span><span>${escapeHtml(plain(title))}<small>${escapeHtml(plain(note))}</small></span>
+        <span class="mono">${kind}</span><span>${escapeHtml(title)}<small>${escapeHtml(note)}</small></span>
       </a></li>`,
   );
   root.innerHTML = `

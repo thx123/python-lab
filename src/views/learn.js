@@ -1,11 +1,12 @@
 // Learn: one topic at a time, with examples to run, a trace to step through and the usual traps.
 import { exercises, groups, plainId, topics } from "../catalog.js";
-import { mountExample } from "../code-panel.js";
-import { $, $$, escapeHtml, highlight, inline, paragraphs } from "../dom.js";
+import { listing, mountExample } from "../code-panel.js";
+import { $, $$, escapeHtml, highlight } from "../dom.js";
 import { mountFeedback } from "../feedback.js";
 import { arrowLeft, arrowRight, externalIcon } from "../icons.js";
 import { learnLink, practiceLink } from "../links.js";
 import { answerStatus, readProgress, tally } from "../progress.js";
+import { inline, paragraphs } from "../text.js";
 
 // On phones the list of topics is folded, so that the lesson comes first. Its button is hidden on
 // wider screens, so the list must open when a window grows or a tablet turns.
@@ -96,12 +97,26 @@ const lessonEnd = next =>
     ? `<a class="button primary" href="${learnLink(next.id)}">Next topic: ${escapeHtml(next.label)} ${arrowRight}</a>`
     : `<p>That was the last topic.</p><a class="button primary" href="#test">Take a test ${arrowRight}</a>`;
 
-const section = ({ title, text }) => `
+const section = ({ title, text, compare }) => {
+  const [lead, ...rest] = compare ? text.split("\n\n") : [text];
+  return `
   <section class="part" id="part-${plainId(title)}">
     <h3>${inline(title)}</h3>
-    ${paragraphs(text)}
+    ${paragraphs(lead)}
+    ${compare ? comparison(compare) : ""}
+    ${rest.length ? paragraphs(rest.join("\n\n")) : ""}
     <div class="example"></div>
   </section>`;
+};
+
+// The same idea written two ways, side by side.
+const comparison = ({ sides }) => `
+  <div class="compare">${sides
+    .map(
+      ({ label, code }) =>
+        `<div><div class="compare-head">${inline(label)}</div>${listing(code)}</div>`,
+    )
+    .join("")}</div>`;
 
 const statusLabels = { new: "Not tried", missed: "Missed", solved: "Solved" };
 const kinds = { predict: "Predict", debug: "Debug", code: "Code" };

@@ -78,6 +78,30 @@
 .trace {
   margin-top: 11px;
 }
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 11px;
+}
+.compare + :is(p, .points, .pairs) {
+  margin-top: 12px;
+}
+.compare > div {
+  border: 1px solid var(--line);
+  border-radius: var(--corner);
+  background: var(--shade);
+  overflow: hidden;
+}
+.compare-head {
+  padding: 7px 14px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--faint);
+}
+.compare .listing {
+  padding: 6px 14px 10px;
+}
 .divider {
   margin-top: 38px;
   padding-top: 20px;
@@ -173,6 +197,9 @@
 }
 
 @media (max-width: 640px) {
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .trace {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;

@@ -4,7 +4,7 @@ export default {
   group: "containers",
   title: "How do you give each part a name?",
   intro:
-    "A tuple groups a fixed set of values. It can’t change, so it can be a dict key or a set member, as long as everything inside it can be too.\n\nUnpacking assigns each part to a name in one step.",
+    "A tuple groups a fixed set of values. It can’t change, so it can be a dict key or a set member, as long as [[everything inside it | A tuple that holds a list can’t be a key, because the list can change.]] can be too.\n\nUnpacking assigns each part to a name in one step.",
   docs: {
     label: "Python tutorial: tuples and sequences",
     url: "https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences",
@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Unpack, swap and collect",
-      text: "The names on the left must match the number of values. One starred name collects whatever is left, always as a list.",
+      text: "* `x, y = point` :: the names must match the number of values\n* `x, y = y, x` :: swaps them\n* `first, *middle, last = [1, 2, 3, 4]` :: the starred name collects whatever is left, always as a list",
       code: `point = (3, 4)
 x, y = point
 x, y = y, x
@@ -70,7 +70,7 @@ same = by_hand == starred`,
   pitfalls: [
     {
       title: "zip stops at the shortest row",
-      text: "With ragged rows, `zip(*matrix)` drops values without a warning. Pass `strict=True` to raise an error instead, or use `itertools.zip_longest` to fill the gaps.",
+      text: "With ragged rows, `zip(*ragged)` drops values without a warning.\n\n* `zip(*ragged, strict=True)` :: raises an error instead\n* `zip_longest(*ragged)` :: fills the gaps with `None`",
       code: `from itertools import zip_longest
 
 ragged = [[1, 2, 3], [4]]

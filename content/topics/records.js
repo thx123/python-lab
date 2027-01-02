@@ -4,7 +4,7 @@ export default {
   group: "collections",
   title: "How do you name the parts of a record?",
   intro:
-    "`point.x` is clearer than `point[0]`. A named tuple adds names to a tuple. A dataclass writes the usual methods of a small class for you.\n\nChoose a named tuple for a small value that shouldn’t change. Choose a dataclass when it needs to change, or grow methods.",
+    "`point.x` is clearer than `point[0]`. Two ways to get there:\n\n* **named tuple** :: adds names to a tuple. Choose it for a small value that shouldn’t change.\n* **dataclass** :: writes the usual methods of a small class for you. Choose it when the value needs to change, or grow methods.",
   docs: {
     label: "typing.NamedTuple",
     url: "https://docs.python.org/3/library/typing.html#typing.NamedTuple",
@@ -33,7 +33,7 @@ print(p.shifted(2))`,
     },
     {
       title: "collections.namedtuple",
-      text: "The older form does the same without types. Both share helper methods whose names start with an underscore, so that they can’t clash with your fields.",
+      text: "The older form does the same without types. Both have these helpers:\n\n* `p._fields` :: the names of the fields\n* `p._asdict()` :: returns a dict\n* `p._replace(x=10)` :: returns a changed copy\n* `Point._make([5, 6])` :: builds a record from an iterable\n\nTheir names start with [[an underscore | So they can’t clash with the names of your fields.]].",
       code: `from collections import namedtuple
 
 Point = namedtuple("Point", ["x", "y"])
@@ -46,7 +46,7 @@ print(Point._make([5, 6]))`,
     },
     {
       title: "dataclass",
-      text: "A dataclass can change by default. `frozen=True` stops you from assigning to its fields, and lets it be a dict key if its values can be. A list inside a frozen record can still change.",
+      text: 'A dataclass can change by default. `field(default_factory=list)` gives each record a new list.\n\n`frozen=True` stops you from assigning to its fields, and lets it be a dict key if its values can be. A list inside a frozen record [[can still change | `frozen=True` stops `cart.items = []`, but not `cart.items.append("pear")`.]].',
       code: `from dataclasses import dataclass, field
 
 @dataclass

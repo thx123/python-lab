@@ -4,7 +4,7 @@ export default {
   group: "containers",
   title: "How do you apply a function to every item?",
   intro:
-    "`map` changes every item, `filter` keeps some of them, and `reduce` combines them all into one value. Each takes a function first, then the items.\n\nA comprehension often reads better, unless the function already has a name, as in `map(int, texts)`. Before you use `reduce`, look for a function such as `sum` or `math.prod`.",
+    "These three do the work of common loops. Each takes a function first, then the items.\n\n* `map` :: changes every item\n* `filter` :: keeps some of them\n* `reduce` :: combines them all into one value\n\nA comprehension often reads better, unless the function already has a name, as in `map(int, texts)`. Before you use `reduce`, look for a function such as `sum` or `math.prod`.",
   docs: {
     label: "Functional programming HOWTO",
     url: "https://docs.python.org/3/howto/functional.html",
@@ -21,7 +21,7 @@ print(list(numbers))`,
     },
     {
       title: "Take one item from each list",
-      text: "With several lists, the function gets one item from each. `map` stops at the shortest, so the 9 is never used. From Python 3.14, `strict=True` raises an error instead.",
+      text: "With several lists, the function gets one item from each. `map` stops at the shortest, so the 9 is never used. To get an error instead, [[pass `strict=True` | This needs Python 3.14 or later.]].",
       code: `prices = [3, 5]
 counts = [2, 1, 9]
 print(list(map(lambda price, count: price * count, prices, counts)))
@@ -30,7 +30,7 @@ print(list(map(max, [1, 8], [4, 2])))`,
     },
     {
       title: "Keep some with filter",
-      text: "`filter` calls the function with each item, and keeps the original items whose result counts as true. Here `str.isdecimal` asks whether a text is all digits. With `None` instead of a function, `filter` drops every item that counts as false itself.",
+      text: "`filter` calls the function with each item, and keeps the original items whose result counts as true.\n\n* `filter(str.isdecimal, texts)` :: keeps the texts that are all digits\n* `filter(None, texts)` :: has no function, so it drops every item that counts as false itself",
       code: `texts = ["3", "", "x", "10"]
 print(list(filter(str.isdecimal, texts)))
 print(list(filter(None, texts)))`,
@@ -39,6 +39,24 @@ print(list(filter(None, texts)))`,
     {
       title: "Combine everything with reduce",
       text: "`reduce` keeps a running value. It starts with the first item, then calls the function with the running value and the next item. Here the running value is 2, then 6, then 24.\n\nA third argument is the value to start from. It is also the result when there are no items.",
+      compare: {
+        setup: `from functools import reduce`,
+        sides: [
+          {
+            label: "As a loop",
+            code: `total = 2
+for n in [3, 4]:
+    total = total * n`,
+          },
+          {
+            label: "With reduce",
+            code: `total = reduce(
+    lambda total, n: total * n,
+    [2, 3, 4],
+)`,
+          },
+        ],
+      },
       code: `from functools import reduce
 
 def multiply(total, n):

@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "try, except, else, finally",
-      text: "`except` handles the error. `else` runs if there was none. `finally` always runs. Keep only the line that can fail inside `try`.\n\nPython checks several `except` parts from top to bottom and runs the first that fits. Some errors are kinds of another: `KeyError` is a kind of `LookupError`, so `except LookupError` catches it too.",
+      text: "* `try` :: holds only the line that can fail\n* `except` :: handles the error\n* `else` :: runs if there was none\n* `finally` :: always runs\n\nPython checks several `except` parts from top to bottom and runs the first that fits. Some errors are kinds of another: `KeyError` is a kind of `LookupError`, so `except LookupError` catches it too.",
       code: `def parse(text):
     try:
         number = int(text)
@@ -49,6 +49,26 @@ except ConfigError as error:
     {
       title: "Clean up with with",
       text: "A context manager runs code before and after the block, even if the block raises. Files, locks and database transactions work this way.\n\n`@contextmanager` makes one from a function. The code before `yield` runs first, then the `with` block, then the code after `yield`.",
+      compare: {
+        setup: `with open("notes.txt", "wb") as file:
+    file.write(b"hello")`,
+        after: "closed = file.closed",
+        sides: [
+          {
+            label: "With a context manager",
+            code: `with open("notes.txt", "rb") as file:
+    data = file.read()`,
+          },
+          {
+            label: "The same by hand",
+            code: `file = open("notes.txt", "rb")
+try:
+    data = file.read()
+finally:
+    file.close()`,
+          },
+        ],
+      },
       code: `from contextlib import contextmanager
 
 @contextmanager

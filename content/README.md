@@ -25,4 +25,19 @@ A check is `{ call, want }`, or `{ call, raises }` when the call should raise an
 
 In text, put code between backticks and leave a blank line between paragraphs. Don't use hyphens or dashes in prose; a test checks this.
 
+Say less, and show more:
+
+| Write | To get | When |
+|---|---|---|
+| A sentence or two | A paragraph | One idea, an order of events, or a cause and its effect |
+| `* syntax :: meaning` on every line of a block | Two columns | Two to five things of the same kind. Keep the left side short |
+| `* item` on every line of a block | A bullet list | Two to five short points that don't fit in columns |
+| `compare: { setup, sides, after }` in an idea or pitfall | Code side by side, after the first paragraph of `text` | Two ways to do the same thing. `sides` are two `{ label, code }` entries. A test runs each after the `setup`, which isn't shown and only makes their inputs, and compares what they print and the names they share. `after` is optional code that saves something else to compare, such as whether a file is closed |
+| `[[phrase \| detail]]` | A dotted phrase that opens its detail on hover, tap or keyboard focus | Extra: a reason, a proof or a rare case. One thing per tip, in `intro`, `text`, `back` and `why` only |
+| `**word**` | Bold | The one word that tells rows apart |
+
+* Keep what a card, an exercise or the example below needs in plain sight, never only in a tip.
+* A tip's phrase has one to four words that say what is inside. It doesn't break across lines. Brackets in a tip go between backticks.
+* Code in text should work when it is copied. Python accepts `...` as a value, so don't use it for "and so on".
+
 **Never rename an `id`.** Links and saved progress depend on them. Links to a part of a topic come from its title.

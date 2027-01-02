@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "async, await and run",
-      text: "`async def` makes a coroutine function. `await` waits for a result and lets other jobs run meanwhile. `asyncio.run` starts it all, usually once per program.",
+      text: "* `async def` :: makes a coroutine function\n* `await` :: waits for a result and lets other jobs run meanwhile\n* `asyncio.run(main())` :: starts it all, usually once per program",
       code: `import asyncio
 
 async def fetch(name):
@@ -44,7 +44,7 @@ asyncio.run(main())`,
     },
     {
       title: "Fail together with TaskGroup",
-      text: "The block ends once every task has. If one fails, the group cancels the others and raises an `ExceptionGroup`, which `except*` can handle. With `gather`, the others keep running after a failure.",
+      text: "The block ends once every task has. What if one fails?\n\n* `TaskGroup` :: cancels the others and raises an `ExceptionGroup`, which `except*` can handle\n* `gather` :: raises the first error, and the others keep running",
       code: `import asyncio
 
 async def save(seconds):
@@ -68,7 +68,7 @@ asyncio.run(main())`,
     },
     {
       title: "Set limits",
-      text: "`asyncio.timeout` cancels what takes too long. A `Semaphore` lets only a few jobs in at once, so that you don’t send a server a thousand requests together.",
+      text: "* `asyncio.timeout(0.05)` :: cancels what takes too long\n* `asyncio.Semaphore(2)` :: lets only 2 jobs in at once, so that you don’t send a server a thousand requests together",
       code: `import asyncio
 
 busy = most = 0

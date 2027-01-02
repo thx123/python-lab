@@ -9,7 +9,7 @@ export default {
   ideas: [
     {
       title: "Push and pop",
-      text: "A heap is an ordinary list that you change only through `heapq` functions. `heapify` turns an existing list into a heap, in place.",
+      text: "A heap is an ordinary list that you change only through `heapq` functions.\n\n* `heapq.heapify(heap)` :: turns an existing list into a heap, in place\n* `heapq.heappush(heap, 2)` :: adds an item\n* `heap[0]` :: reads the smallest item\n* `heapq.heappop(heap)` :: takes the smallest item out",
       code: `import heapq
 
 heap = [5, 1, 4]
@@ -35,7 +35,7 @@ while tasks:
     },
     {
       title: "The few largest",
-      text: "`nlargest` and `nsmallest` are good for a handful of items. For just one, use `max` or `min`. For all of them, use `sorted`.",
+      text: "* `heapq.nlargest(2, nums)` :: for a handful of items. `nsmallest` takes the other end.\n* `max(nums)`, `min(nums)` :: for just one\n* `sorted(nums)` :: for all of them",
       code: `import heapq
 
 print(heapq.nlargest(2, [4, 9, 1, 7]))

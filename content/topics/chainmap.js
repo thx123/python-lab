@@ -23,7 +23,7 @@ print(settings["color"], settings["size"])`,
     },
     {
       title: "maps and parents are properties",
-      text: "Read both without parentheses. `maps` is an ordinary attribute that holds the list of dicts, in search order. `parents` is a property, and gives a new `ChainMap` without the first dict.",
+      text: "Read both without parentheses.\n\n* `settings.maps` :: an ordinary attribute that holds the list of dicts, in search order\n* `settings.parents` :: a property that gives a new `ChainMap` without the first dict",
       code: `from collections import ChainMap
 
 settings = ChainMap({"color": "red"}, {"color": "blue", "size": "M"})
@@ -33,7 +33,7 @@ print(settings.parents["color"])`,
     },
     {
       title: "Add a layer, or flatten",
-      text: "`new_child` is a method. It returns a new `ChainMap` with another dict in front. `dict(settings)` copies the visible values into a plain dict.",
+      text: '* `base.new_child({"debug": True})` :: a method that returns a new `ChainMap` with another dict in front\n* `dict(test)` :: copies the visible values into a plain dict',
       code: `from collections import ChainMap
 
 base = ChainMap({"debug": False})

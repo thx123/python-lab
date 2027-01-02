@@ -12,7 +12,7 @@ export default {
   ideas: [
     {
       title: "Count and rank",
-      text: "`most_common(n)` returns a list of pairs, largest count first. `total()` adds up all the counts.",
+      text: '* `counts.most_common(2)` :: returns a list of pairs, largest count first\n* `counts["z"]` :: gives 0 for a missing item\n* `counts.total()` :: adds up all the counts',
       code: `from collections import Counter
 
 counts = Counter("banana")
@@ -24,7 +24,7 @@ print(counts.total())`,
     },
     {
       title: "Add, subtract, compare",
-      text: "`+` adds counts. `-` subtracts and drops anything that isn’t positive. `&` takes the smaller count and `|` the larger.",
+      text: "* `c + d` :: adds counts\n* `c - d` :: subtracts, and drops anything that isn’t positive\n* `c & d` :: takes the smaller count\n* `c | d` :: takes the larger count",
       code: `from collections import Counter
 
 c = Counter(a=3, b=1)
@@ -38,7 +38,7 @@ print(c | d)`,
     },
     {
       title: "Keep or drop negative counts",
-      text: "The `subtract` method keeps zero and negative counts. Unary plus, `+c`, returns a copy with only the positive ones.",
+      text: '* `stock.subtract(["fig", "fig", "pear"])` :: changes `stock`, and keeps zero and negative counts\n* `+stock` :: returns a copy with only the positive ones',
       code: `from collections import Counter
 
 stock = Counter(pear=2, fig=1)
@@ -49,7 +49,7 @@ print(+stock)`,
     },
     {
       title: "Common patterns",
-      text: "`update` adds to the counts. `elements()` repeats each item as often as its count. `<=` asks whether one Counter fits inside another.",
+      text: '* `counts.update(["b", "b"])` :: adds to the counts\n* `counts.elements()` :: repeats each item as often as its count\n* `Counter("top") <= Counter("laptop")` :: asks whether one fits inside the other\n* `counts.most_common()[-1]` :: gives the last pair: an item with the smallest count, and that count',
       code: `from collections import Counter
 
 counts = Counter(["a", "b"])
@@ -91,7 +91,7 @@ dropped = Counter(a=2, b=1) - Counter(a=1, b=5)`,
   pitfalls: [
     {
       title: "update adds, and doesn’t replace",
-      text: "For a plain dict, `update` replaces values. For a `Counter`, it adds to them.",
+      text: '* `plain.update({"a": 5})` :: for a plain dict, replaces the value\n* `counts.update({"a": 5})` :: for a `Counter`, adds to it',
       code: `from collections import Counter
 
 plain = {"a": 1}

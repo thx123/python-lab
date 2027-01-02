@@ -1,10 +1,11 @@
 // Practice: a list of every exercise, and one exercise at a time with hints and explanations.
 import { exercises, kindLabels, topics } from "../catalog.js";
-import { $, announce, escapeHtml, inline } from "../dom.js";
+import { $, announce, escapeHtml } from "../dom.js";
 import { arrowRight, check, cross } from "../icons.js";
 import { learnLink, practiceLink, reviewLink } from "../links.js";
 import { answerStatus, readProgress, recordAnswer } from "../progress.js";
 import { mountQuestion, mountSolution } from "../question.js";
+import { inline } from "../text.js";
 import { exerciseRow } from "./learn.js";
 
 const filters = { topic: "", kind: "", status: "" }; // Kept while the page is open.

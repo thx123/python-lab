@@ -16,6 +16,7 @@ import {
   groups,
   topics,
 } from "../src/catalog.js";
+import { paragraphs } from "../src/text.js";
 import { pythonUrl } from "../src/runtime/config.js";
 import { installHarness } from "../src/runtime/harness.js";
 import { wrongFills } from "./wrong-fills.js";
@@ -54,7 +55,7 @@ const passes = (code, checks) => {
 
 // Records the variables of a program after each line, as { line, state } with every value's repr.
 pyodide.runPython(`
-import json, sys, types
+import contextlib, io, json, sys, types
 
 def record(code):
     steps, line = [], None
@@ -76,7 +77,8 @@ def record(code):
 
     sys.settrace(watch)
     try:
-        exec(compile(code, "main.py", "exec"), module.__dict__)
+        with contextlib.redirect_stdout(io.StringIO()):
+            exec(compile(code, "main.py", "exec"), module.__dict__)
     finally:
         sys.settrace(None)
     return json.dumps(steps)
@@ -239,6 +241,8 @@ function* prose(value, key = "") {
     "needs",
     "url",
     "code",
+    "setup",
+    "after",
     "output",
     "error",
   ];
@@ -256,5 +260,58 @@ test("the prose has no hyphens, and no stray code marks", () => {
   for (const text of topics.flatMap(topic => [...prose(topic)])) {
     assert.equal(text.split("`").length % 2, 1, `unmatched code mark: ${text}`);
     assert.doesNotMatch(text.replace(/`[^`]*`/g, ""), /[-–—]/, text);
+  }
+});
+
+// The fields whose text is shown as body text. A tip is a button, which would not work in a heading,
+// a summary or a hidden label.
+const bodyTexts = ({ intro, ideas, pitfalls, cards, exercises }) => [
+  intro,
+  ...[...ideas, ...pitfalls].map(({ text }) => text),
+  ...cards.map(({ back }) => back),
+  ...exercises.flatMap(({ versions }) => versions.map(({ why }) => why)),
+];
+const countTips = texts => texts.join("\n\n").split('class="tip-btn"').length - 1;
+
+const emptyPart = /<(code|li|button)\b[^>]*>\s*<\/\1>|(?:"pair-key"|"pair-val"|hidden)>\s*<\/span>/;
+
+test("marks are complete, and tips stay in the body text", () => {
+  for (const topic of topics) {
+    const all = [...prose(topic)].map(paragraphs);
+    assert.equal(countTips(all), countTips(bodyTexts(topic).map(paragraphs)), topic.id);
+    for (const html of all) {
+      assert.doesNotMatch(html, emptyPart);
+      // What is left of a broken mark. Brackets outside code are always a mistake.
+      const words = html.replace(/<code>.*?<\/code>/g, "code").replace(/<[^>]*>/g, "\n");
+      assert.doesNotMatch(words, /[[\]]|\*\*|^\* | :: /m, html);
+    }
+  }
+});
+
+test("both sides of a comparison do the same", () => {
+  const examples = topics.flatMap(({ ideas, pitfalls }) => [...ideas, ...pitfalls]);
+  const compared = examples.filter(({ compare }) => compare);
+  assert.ok(compared.length);
+  for (const { title, compare } of compared) {
+    const { setup, sides, after = "" } = compare;
+    const names = Object.keys(record(setup).at(-1).state);
+    const [left, right, ...more] = sides.map(({ label, code }) => {
+      assert.ok(label, title);
+      const { error, output } = run(`${setup}\n${code}\n${after}`);
+      assert.equal(error, null, title);
+      const { state } = record(`${setup}\n${code}\n${after}`).at(-1);
+      // Two functions are never at the same address.
+      const values = Object.entries(state).map(([name, value]) => [
+        name,
+        value.replace(/ at 0x\w+/, ""),
+      ]);
+      return { output, values: new Map(values) };
+    });
+    assert.deepEqual(more, [], title);
+    assert.equal(left.output, right.output, title);
+    const shared = [...left.values.keys()].filter(name => right.values.has(name));
+    for (const name of shared) assert.equal(left.values.get(name), right.values.get(name), title);
+    const results = shared.filter(name => !names.includes(name));
+    assert.ok(left.output || results.length, `nothing to compare: ${title}`);
   }
 });
